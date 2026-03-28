@@ -1,0 +1,11 @@
+{
+  "name": "strike-arena-tv-price",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "export": "node scripts/export-slides.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.54.2"
+  }
+}
