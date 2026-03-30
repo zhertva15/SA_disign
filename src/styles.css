@@ -705,3 +705,437 @@ body {
   font-size: 38px;
   line-height: 1;
 }
+
+.scene--embedded {
+  position: absolute;
+  inset: 0;
+}
+
+.scene--transition {
+  isolation: isolate;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(0, 240, 94, calc(0.06 + var(--source-energy) * 0.18)), transparent 30%),
+    radial-gradient(circle at 82% 18%, rgba(138, 60, 255, calc(0.06 + var(--brand) * 0.24)), transparent 28%),
+    radial-gradient(circle at 50% 52%, rgba(255, 255, 255, calc(var(--flash) * 0.1)), transparent 34%),
+    linear-gradient(135deg, #05070a 0%, #090d12 48%, #150a1f 100%);
+}
+
+.scene--transition::before,
+.scene--transition::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.scene--transition::before {
+  z-index: 4;
+  background:
+    linear-gradient(122deg, transparent 0 10%, rgba(0, 240, 94, calc(0.14 + var(--strike) * 0.34)) 10% 12%, transparent 12% 100%),
+    linear-gradient(302deg, transparent 0 84%, rgba(138, 60, 255, calc(0.08 + var(--brand) * 0.26)) 84% 87%, transparent 87% 100%);
+  opacity: calc(0.18 + var(--charge) * 0.24 + var(--strike) * 0.22 + var(--afterglow) * 0.12);
+}
+
+.scene--transition::after {
+  z-index: 5;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 86px 86px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 74%);
+  mix-blend-mode: screen;
+  opacity: calc(0.04 + var(--charge) * 0.06 + var(--strike) * 0.12);
+}
+
+.transition-source,
+.transition-target {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: center;
+}
+
+.transition-source {
+  z-index: 1;
+  transform: scale(var(--source-scale));
+  opacity: var(--source-opacity);
+  filter:
+    blur(var(--source-blur))
+    brightness(var(--source-brightness))
+    saturate(var(--source-saturate))
+    contrast(calc(1.02 + var(--entry) * 0.08));
+}
+
+.transition-target {
+  z-index: 2;
+  transform: scale(var(--target-scale));
+  opacity: var(--target-opacity);
+  filter:
+    blur(var(--target-blur))
+    brightness(var(--target-brightness))
+    saturate(var(--target-saturate));
+}
+
+.transition-target--sweep {
+  z-index: 12;
+  opacity: var(--sweep-opacity);
+  mix-blend-mode: screen;
+  filter:
+    brightness(calc(1.18 + var(--sweep-glow) * 0.82))
+    saturate(0.88)
+    contrast(1.08)
+    blur(0.8px);
+  -webkit-mask-image:
+    linear-gradient(
+      124deg,
+      transparent calc(var(--sweep-position) - 18%),
+      rgba(0, 0, 0, 0.12) calc(var(--sweep-position) - 10%),
+      rgba(0, 0, 0, 1) var(--sweep-position),
+      rgba(0, 0, 0, 0.18) calc(var(--sweep-position) + 8%),
+      transparent calc(var(--sweep-position) + 18%)
+    );
+  mask-image:
+    linear-gradient(
+      124deg,
+      transparent calc(var(--sweep-position) - 18%),
+      rgba(0, 0, 0, 0.12) calc(var(--sweep-position) - 10%),
+      rgba(0, 0, 0, 1) var(--sweep-position),
+      rgba(0, 0, 0, 0.18) calc(var(--sweep-position) + 8%),
+      transparent calc(var(--sweep-position) + 18%)
+    );
+}
+
+.ion-transition__pressure,
+.ion-transition__matte,
+.ion-transition__ambient,
+.ion-transition__grid,
+.ion-transition__fracture,
+.ion-transition__strike,
+.ion-transition__burn,
+.ion-transition__brand,
+.ion-transition__route,
+.ion-transition__curtain,
+.ion-transition__flash,
+.ion-transition__glass-sweep {
+  position: absolute;
+  pointer-events: none;
+}
+
+.ion-transition__pressure {
+  inset: -8%;
+  z-index: 3;
+  background:
+    radial-gradient(circle at 18% 18%, rgba(255, 255, 255, calc(var(--entry) * 0.08)) 0 5%, rgba(255, 255, 255, 0) 20%),
+    radial-gradient(circle at 18% 20%, rgba(0, 240, 94, calc(0.08 + var(--source-energy) * 0.28)) 0 18%, transparent 30%),
+    radial-gradient(circle at 34% 38%, rgba(138, 60, 255, calc(var(--source-energy) * 0.14)) 0 12%, transparent 26%);
+  filter: blur(34px);
+  mix-blend-mode: screen;
+  opacity: calc(0.18 + var(--source-energy) * 0.74);
+}
+
+.ion-transition__matte {
+  inset: 0;
+  z-index: 4;
+  background:
+    radial-gradient(circle at 20% 22%, rgba(255, 255, 255, calc(var(--entry) * 0.05)), transparent 18%),
+    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, calc(var(--flash) * 0.1)), transparent 20%),
+    linear-gradient(135deg, rgba(3, 5, 8, calc(var(--matte-opacity) * 0.92)) 0%, rgba(7, 10, 14, calc(var(--matte-opacity) * 0.86)) 54%, rgba(20, 11, 30, calc(var(--matte-opacity) * 0.78)) 100%);
+  backdrop-filter: blur(var(--matte-blur));
+}
+
+.ion-transition__ambient {
+  inset: -8%;
+  z-index: 5;
+  filter: blur(120px);
+  mix-blend-mode: screen;
+}
+
+.ion-transition__ambient--green {
+  background:
+    radial-gradient(circle at 32% 42%, rgba(0, 240, 94, calc(0.12 + var(--strike) * 0.26)), transparent 24%),
+    radial-gradient(circle at 44% 54%, rgba(255, 255, 255, calc(var(--flash) * 0.18)), transparent 14%);
+}
+
+.ion-transition__ambient--purple {
+  background:
+    radial-gradient(circle at 74% 34%, rgba(138, 60, 255, calc(0.12 + var(--brand) * 0.26)), transparent 24%),
+    radial-gradient(circle at 56% 48%, rgba(138, 60, 255, calc(var(--flash) * 0.16)), transparent 16%);
+}
+
+.ion-transition__grid {
+  inset: auto -14% -38% -14%;
+  z-index: 5;
+  height: 72%;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 82px 82px;
+  transform: perspective(900px) rotateX(74deg);
+  transform-origin: center top;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 70%);
+  opacity: calc(0.05 + var(--charge) * 0.08 + var(--strike) * 0.18);
+}
+
+.ion-transition__fracture {
+  inset: -12%;
+  z-index: 6;
+  background:
+    repeating-linear-gradient(-18deg, rgba(255, 255, 255, calc(var(--strike) * 0.12)) 0 2px, transparent 2px 22px),
+    linear-gradient(-18deg, transparent 45%, rgba(0, 240, 94, calc(var(--strike) * 0.68)) 48.4%, rgba(255, 255, 255, calc(0.92 * var(--strike))) 50%, rgba(138, 60, 255, calc(var(--strike) * 0.72)) 51.6%, transparent 55%);
+  filter: blur(1.4px);
+  mix-blend-mode: screen;
+  opacity: calc(var(--strike) * 0.9 + var(--afterglow) * 0.24);
+}
+
+.ion-transition__strike {
+  left: 50%;
+  top: 50%;
+  z-index: 7;
+  width: 2520px;
+  height: 144px;
+  background: linear-gradient(90deg, transparent 0%, transparent 28%, rgba(0, 240, 94, 0.72) 40%, rgba(255, 255, 255, 1) 50%, rgba(138, 60, 255, 0.76) 60%, transparent 72%, transparent 100%);
+  transform: translate(calc(-50% + var(--split-shift)), calc(-50% - var(--split-shift))) rotate(-18deg) scaleX(calc(0.4 + var(--strike) * 0.96));
+  transform-origin: center;
+  filter:
+    blur(18px)
+    drop-shadow(0 0 14px rgba(255, 255, 255, 0.75))
+    drop-shadow(0 0 26px rgba(0, 240, 94, 0.75))
+    drop-shadow(0 0 36px rgba(138, 60, 255, 0.55));
+  opacity: calc(0.08 + var(--charge) * 0.16 + var(--strike) * 0.94 + var(--flash) * 0.2);
+}
+
+.ion-transition__strike--secondary {
+  width: 2200px;
+  height: 82px;
+  background: linear-gradient(90deg, transparent 0%, transparent 34%, rgba(0, 240, 94, 0.44) 44%, rgba(255, 255, 255, 0.96) 50%, rgba(138, 60, 255, 0.48) 56%, transparent 66%, transparent 100%);
+  transform: translate(calc(-50% - var(--split-shift)), calc(-50% + var(--split-shift))) rotate(-18deg) scaleX(calc(0.5 + var(--strike) * 0.78));
+  filter:
+    blur(12px)
+    drop-shadow(0 0 12px rgba(255, 255, 255, 0.7))
+    drop-shadow(0 0 18px rgba(0, 240, 94, 0.58));
+  opacity: calc(var(--strike) * 0.72 + var(--flash) * 0.16);
+}
+
+.ion-transition__burn {
+  inset: 0;
+  z-index: 8;
+  background:
+    radial-gradient(circle at 50% 47%, rgba(255, 255, 255, calc(var(--brand) * 0.28 + var(--flash) * 0.58)) 0 3.5%, rgba(255, 255, 255, 0) 16%),
+    radial-gradient(circle at 50% 47%, rgba(0, 240, 94, calc(var(--brand) * 0.22)) 0 10%, transparent 28%),
+    radial-gradient(circle at 50% 47%, rgba(138, 60, 255, calc(var(--brand) * 0.2)) 0 12%, transparent 34%);
+  filter: blur(22px);
+  mix-blend-mode: screen;
+}
+
+.ion-transition__brand {
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translateY(calc((1 - var(--brand)) * 24px - var(--reveal) * 18px));
+  opacity: var(--brand-opacity);
+}
+
+.ion-transition__eyebrow,
+.ion-transition__route-item,
+.ion-transition__destination-time {
+  margin: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.ion-transition__eyebrow {
+  color: rgba(248, 249, 251, 0.76);
+  opacity: calc(0.52 + var(--charge) * 0.4);
+}
+
+.ion-transition__mark {
+  position: relative;
+  width: 248px;
+  height: 248px;
+  margin-top: 18px;
+  object-fit: contain;
+  transform: scale(var(--mark-scale)) rotate(calc((1 - var(--mark-opacity)) * -12deg));
+  transform-origin: center;
+  opacity: var(--mark-opacity);
+  filter:
+    drop-shadow(0 0 18px rgba(255, 255, 255, 0.72))
+    drop-shadow(0 0 42px rgba(0, 240, 94, 0.54))
+    drop-shadow(0 0 76px rgba(138, 60, 255, 0.36));
+}
+
+.ion-transition__lockup {
+  width: min(70vw, 920px);
+  height: auto;
+  margin-top: 22px;
+  object-fit: contain;
+  transform: translateY(calc((1 - var(--lockup-opacity)) * 30px)) scale(var(--lockup-scale));
+  transform-origin: center;
+  opacity: var(--lockup-opacity);
+  filter:
+    drop-shadow(0 0 18px rgba(255, 255, 255, 0.56))
+    drop-shadow(0 0 36px rgba(0, 240, 94, 0.22));
+}
+
+.ion-transition__destination {
+  min-width: 430px;
+  margin-top: 24px;
+  padding: 16px 28px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.02)),
+    rgba(6, 8, 12, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 0 36px rgba(0, 240, 94, 0.12),
+    0 0 48px rgba(138, 60, 255, 0.14);
+  text-align: center;
+  transform: translateY(calc((1 - var(--caption-opacity)) * 18px));
+  opacity: var(--caption-opacity);
+}
+
+.ion-transition__destination-badge {
+  margin: 0;
+  font-family: "Korataki", sans-serif;
+  font-size: 36px;
+  line-height: 0.96;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ion-transition__destination-time {
+  margin-top: 12px;
+  color: rgba(248, 249, 251, 0.62);
+}
+
+.ion-transition__route {
+  left: var(--safe-x);
+  right: var(--safe-x);
+  bottom: 62px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  opacity: var(--route-opacity);
+}
+
+.ion-transition__route-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 320px;
+  min-height: 68px;
+  padding: 0 26px;
+  border-radius: 999px;
+  color: rgba(248, 249, 251, 0.78);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+}
+
+.ion-transition__route-item--to {
+  color: var(--white);
+  border-color: rgba(0, 240, 94, 0.26);
+  box-shadow:
+    0 0 24px rgba(0, 240, 94, 0.14),
+    0 0 44px rgba(138, 60, 255, 0.14);
+}
+
+.ion-transition__route-separator {
+  flex: 1;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(0, 240, 94, 0), rgba(0, 240, 94, 0.86), rgba(255, 255, 255, 0.94), rgba(138, 60, 255, 0.86), rgba(138, 60, 255, 0));
+  transform: scaleX(calc(0.42 + var(--strike) * 0.58 + var(--reveal) * 0.18));
+  transform-origin: center;
+  box-shadow:
+    0 0 20px rgba(0, 240, 94, 0.34),
+    0 0 24px rgba(138, 60, 255, 0.32);
+}
+
+.ion-transition__curtain {
+  inset: -8% -18% -8% -18%;
+  z-index: 8;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 18% 100%, 0 70%);
+  background:
+    linear-gradient(135deg, rgba(0, 0, 0, 0.99) 0%, rgba(7, 9, 13, 0.97) 44%, rgba(19, 11, 28, 0.93) 100%);
+  transform: translateX(var(--curtain-shift));
+  opacity: var(--curtain-opacity);
+  box-shadow:
+    inset -180px 0 140px rgba(0, 0, 0, 0.32),
+    0 0 40px rgba(0, 0, 0, 0.28);
+}
+
+.ion-transition__curtain::before,
+.ion-transition__curtain::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  pointer-events: none;
+}
+
+.ion-transition__curtain::before {
+  left: -10px;
+  width: 148px;
+  background: linear-gradient(90deg, rgba(0, 240, 94, 0) 0%, rgba(0, 240, 94, 0.82) 26%, rgba(255, 255, 255, 0.98) 48%, rgba(138, 60, 255, 0.84) 72%, rgba(138, 60, 255, 0) 100%);
+  filter:
+    blur(2px)
+    drop-shadow(0 0 14px rgba(255, 255, 255, 0.72))
+    drop-shadow(0 0 26px rgba(0, 240, 94, 0.62))
+    drop-shadow(0 0 28px rgba(138, 60, 255, 0.54));
+}
+
+.ion-transition__curtain::after {
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 80px 80px;
+  opacity: 0.16;
+}
+
+.ion-transition__flash {
+  inset: -12%;
+  z-index: 11;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(255, 255, 255, calc(var(--flash) * 0.96)) 0 6%, rgba(255, 255, 255, 0) 18%),
+    linear-gradient(-18deg, transparent 34%, rgba(255, 255, 255, calc(var(--flash) * 0.82)) 48%, rgba(0, 240, 94, calc(var(--flash) * 0.56)) 50%, rgba(138, 60, 255, calc(var(--flash) * 0.48)) 52%, transparent 68%);
+  filter: blur(18px);
+  mix-blend-mode: screen;
+  opacity: calc(var(--flash) * 0.95);
+}
+
+.ion-transition__glass-sweep {
+  inset: -16%;
+  z-index: 13;
+  background:
+    linear-gradient(
+      124deg,
+      transparent calc(var(--sweep-position) - 18%),
+      rgba(255, 255, 255, 0.04) calc(var(--sweep-position) - 11%),
+      rgba(255, 255, 255, 0.82) calc(var(--sweep-position) - 1%),
+      rgba(255, 255, 255, 0.28) calc(var(--sweep-position) + 5%),
+      transparent calc(var(--sweep-position) + 18%)
+    ),
+    linear-gradient(
+      124deg,
+      transparent calc(var(--sweep-position) - 22%),
+      rgba(0, 240, 94, 0.22) calc(var(--sweep-position) - 2%),
+      rgba(138, 60, 255, 0.18) calc(var(--sweep-position) + 4%),
+      transparent calc(var(--sweep-position) + 24%)
+    );
+  filter:
+    blur(16px)
+    drop-shadow(0 0 18px rgba(255, 255, 255, calc(var(--sweep-glow) * 0.38)))
+    drop-shadow(0 0 28px rgba(0, 240, 94, calc(var(--sweep-glow) * 0.18)));
+  mix-blend-mode: screen;
+  opacity: calc(var(--sweep-opacity) * 0.92);
+}

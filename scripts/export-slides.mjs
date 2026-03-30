@@ -84,7 +84,13 @@ try {
     await page.goto(`http://127.0.0.1:${port}/src/index.html?slide=${slide}`, {
       waitUntil: "load",
     });
-    await page.waitForTimeout(700);
+    await page.waitForFunction(() => typeof window.renderStrikeArenaScene === "function");
+    await page.evaluate(async (slideId) => {
+      await window.waitForStrikeArenaData?.();
+      await window.renderStrikeArenaScene({ scene: "slide", slide: slideId });
+      await document.fonts.ready;
+      await window.waitForStrikeArenaAssets?.();
+    }, slide);
     await page.screenshot({
       path: path.join(outputDir, `${slide}.png`),
       omitBackground: false,

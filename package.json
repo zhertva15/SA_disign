@@ -3,7 +3,10 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "export": "node scripts/export-slides.mjs"
+    "export": "npm run export:slides",
+    "export:slides": "node scripts/export-slides.mjs",
+    "export:videos": "node scripts/export-videos.mjs",
+    "export:all": "npm run export:slides && npm run export:videos"
   },
   "dependencies": {
     "playwright-core": "^1.54.2"
