@@ -109,6 +109,181 @@ body {
   padding: 48px var(--safe-x) 6px;
 }
 
+.scene__header--weekday-room-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px;
+  padding-top: 28px;
+  padding-bottom: 12px;
+  position: relative;
+}
+
+.scene__header--weekday-room-grid::after {
+  content: "";
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  top: 12px;
+  height: 150px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 18% 52%, rgba(0, 240, 94, 0.08), transparent 24%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05), transparent 22%),
+    radial-gradient(circle at 82% 46%, rgba(138, 60, 255, 0.08), transparent 24%);
+  filter: blur(28px);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.scene__header--weekday-room-grid .title-stack {
+  position: relative;
+  z-index: 1;
+  justify-self: center;
+  width: 418px;
+  min-height: 136px;
+  padding: 14px 26px 18px 18px;
+  align-self: start;
+  margin-left: 0;
+}
+
+.scene__header--weekday-room-grid .title-stack::before {
+  content: "";
+  position: absolute;
+  inset: -8px -22px -12px -16px;
+  border-radius: 32px;
+  background:
+    radial-gradient(circle at 24% 26%, rgba(0, 0, 0, 0.62), transparent 48%),
+    linear-gradient(135deg, rgba(0, 0, 0, 0.66), rgba(0, 0, 0, 0.22));
+  filter: blur(2px);
+  z-index: -1;
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.16),
+    0 0 32px rgba(0, 240, 94, 0.06);
+}
+
+.scene__header--weekday-room-grid .title-stack::after {
+  content: "";
+  position: absolute;
+  inset: -2px -10px -5px -5px;
+  border-radius: 30px;
+  border: 1px solid rgba(255, 255, 255, 0.04);
+  pointer-events: none;
+}
+
+.scene__header--weekday-room-grid .title-stack__eyebrow {
+  margin-bottom: 8px;
+  font-size: 16px;
+  color: rgba(248, 249, 251, 0.76);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.42);
+}
+
+.scene__header--weekday-room-grid .title-stack__title {
+  margin-top: 0;
+  font-size: 58px;
+  line-height: 0.94;
+  color: #ffffff;
+  -webkit-text-stroke: 2px rgba(0, 0, 0, 0.72);
+  text-shadow:
+    0 4px 0 rgba(0, 0, 0, 0.24),
+    0 12px 24px rgba(0, 0, 0, 0.3);
+}
+
+.scene__header--weekday-room-grid .day-badge {
+  min-width: 390px;
+  min-height: 90px;
+  padding: 18px 36px 14px;
+  border-radius: 24px;
+  font-size: 38px;
+  position: relative;
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 22px 46px rgba(138, 60, 255, 0.3),
+    0 0 36px rgba(138, 60, 255, 0.18),
+    0 0 18px rgba(255, 255, 255, 0.06);
+}
+
+.scene__header--weekday-room-grid .day-badge::before {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 42%),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.14), transparent 32%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.scene__header--weekday-room-grid .day-badge-wrap__caption {
+  margin-top: 10px;
+  font-size: 16px;
+  color: rgba(248, 249, 251, 0.68);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  text-align: center;
+}
+
+.scene__header--weekday-room-grid .day-badge-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  justify-self: center;
+  align-self: start;
+  width: 420px;
+  min-height: 136px;
+  padding-top: 6px;
+  text-align: center;
+}
+
+.scene__header--weekday-room-grid .brand-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  justify-self: center;
+  width: 430px;
+  min-height: 136px;
+  align-self: start;
+  padding: 10px 0 0;
+  position: relative;
+  z-index: 1;
+}
+
+.scene__header--weekday-room-grid .brand-block::before {
+  content: none;
+}
+
+.scene__header--weekday-room-grid .brand-block::after {
+  content: none;
+}
+
+.scene__header--weekday-room-grid .frame-label {
+  display: none;
+}
+
+.scene__header--weekday-room-grid .brand-block__logo {
+  width: 430px;
+  align-self: center;
+  margin-top: 2px;
+  position: relative;
+  z-index: 1;
+  filter:
+    drop-shadow(0 14px 28px rgba(0, 0, 0, 0.3))
+    drop-shadow(0 0 24px rgba(0, 240, 94, 0.12))
+    drop-shadow(0 0 14px rgba(255, 255, 255, 0.06));
+}
+
+.scene--weekday-room-grid {
+  --safe-x: 76px;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(0, 240, 94, 0.3), transparent 24%),
+    radial-gradient(circle at 86% 14%, rgba(138, 60, 255, 0.32), transparent 24%),
+    radial-gradient(circle at 50% 54%, rgba(255, 255, 255, 0.03), transparent 26%),
+    radial-gradient(circle at 54% 92%, rgba(0, 240, 94, 0.13), transparent 34%),
+    linear-gradient(135deg, #030507 0%, #070b10 46%, #150920 100%);
+}
+
 .title-stack__eyebrow,
 .content__intro-label,
 .panel__eyebrow,
@@ -519,6 +694,978 @@ body {
   right: -40px;
   bottom: -10px;
   font-size: 88px;
+}
+
+.content--room {
+  padding-bottom: 28px;
+}
+
+.room-layout {
+  display: grid;
+  grid-template-columns: 448px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(0, 0.74fr);
+  grid-template-areas:
+    "hero main"
+    "special main";
+  gap: 20px;
+  min-height: 770px;
+}
+
+.room-hero,
+.room-specials,
+.room-card {
+  min-height: 0;
+}
+
+.room-hero {
+  grid-area: hero;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.room-hero--green {
+  border-color: rgba(0, 240, 94, 0.24);
+}
+
+.room-hero--purple {
+  border-color: rgba(138, 60, 255, 0.3);
+  background:
+    linear-gradient(180deg, rgba(138, 60, 255, 0.08), transparent 42%),
+    var(--panel);
+}
+
+.room-hero__title {
+  margin: 0;
+  font-family: "Korataki", sans-serif;
+  font-size: 78px;
+  line-height: 0.9;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.room-hero__summary {
+  margin: 0;
+  color: var(--muted);
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+.room-hero__meta {
+  display: grid;
+  gap: 10px;
+  margin-top: auto;
+}
+
+.room-meta-item {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  min-height: 62px;
+  padding: 0 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.room-meta-item__label {
+  color: var(--muted);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.room-meta-item__value {
+  font-family: "Korataki", sans-serif;
+  font-size: 24px;
+  text-align: right;
+  text-transform: uppercase;
+}
+
+.room-main-grid {
+  grid-area: main;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.room-card {
+  padding: 20px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.room-card__top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.room-card__heading {
+  min-width: 0;
+}
+
+.room-card__title {
+  margin: 8px 0 0;
+  font-family: "Korataki", sans-serif;
+  font-size: 38px;
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+
+.room-card__prices {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.room-card__price-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 84px;
+  padding: 0 18px;
+  border-radius: 18px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent),
+    rgba(255, 255, 255, 0.06);
+}
+
+.room-card__duration {
+  color: rgba(248, 249, 251, 0.8);
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.room-card__value {
+  font-family: "Korataki", sans-serif;
+  font-size: 44px;
+  line-height: 1;
+}
+
+.room-specials {
+  grid-area: special;
+  padding: 22px;
+}
+
+.room-specials--green {
+  border-color: rgba(0, 240, 94, 0.22);
+}
+
+.room-specials--purple {
+  border-color: rgba(138, 60, 255, 0.3);
+  background:
+    linear-gradient(180deg, rgba(138, 60, 255, 0.08), transparent 42%),
+    var(--panel);
+}
+
+.room-specials__title {
+  margin: 8px 0 0;
+  font-family: "Korataki", sans-serif;
+  font-size: 42px;
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+
+.room-specials__list {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.room-special-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  min-height: 92px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(5, 8, 12, 0.84);
+}
+
+.room-special-card__copy {
+  min-width: 0;
+}
+
+.room-special-card__title {
+  margin: 6px 0 0;
+  font-family: "Korataki", sans-serif;
+  font-size: 30px;
+  line-height: 0.94;
+  text-transform: uppercase;
+}
+
+.room-special-card__time {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 18px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.room-special-card__price {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 138px;
+  min-height: 62px;
+  padding: 0 20px;
+  border-radius: 18px;
+  border: 1px solid rgba(0, 240, 94, 0.24);
+  background:
+    linear-gradient(90deg, rgba(0, 240, 94, 0.18), rgba(0, 240, 94, 0.06)),
+    rgba(255, 255, 255, 0.03);
+}
+
+.room-special-card__value {
+  font-family: "Korataki", sans-serif;
+  font-size: 34px;
+  line-height: 1;
+}
+
+.content--room-purple .slot-pill,
+.content--room-purple .room-special-card__price {
+  border-color: rgba(138, 60, 255, 0.28);
+  background:
+    linear-gradient(90deg, rgba(138, 60, 255, 0.22), rgba(138, 60, 255, 0.08)),
+    rgba(255, 255, 255, 0.03);
+}
+
+.content--room-purple .panel__eyebrow {
+  color: #c08bff;
+}
+
+.content--weekday-room-grid {
+  padding-top: 8px;
+  padding-bottom: 0;
+  position: relative;
+}
+
+.content--weekday-room-grid::before {
+  content: "";
+  position: absolute;
+  inset: 28px 34px 84px;
+  border-radius: 48px;
+  background:
+    radial-gradient(circle at 18% 26%, rgba(0, 240, 94, 0.06), transparent 24%),
+    radial-gradient(circle at 82% 20%, rgba(138, 60, 255, 0.07), transparent 26%),
+    radial-gradient(circle at 50% 100%, rgba(255, 255, 255, 0.035), transparent 28%);
+  filter: blur(34px);
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.content--weekday-room-grid::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  bottom: 36px;
+  height: 132px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.04), transparent 40%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.28));
+  filter: blur(30px);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.weekday-room-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 34px;
+  align-items: start;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.weekday-room-card {
+  overflow: visible;
+  padding: 44px 14px 14px;
+  min-height: 286px;
+  border-radius: 26px;
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.016) 22%, transparent 42%),
+    radial-gradient(circle at 12% 14%, rgba(0, 240, 94, 0.08), transparent 32%),
+    radial-gradient(circle at 92% 88%, rgba(138, 60, 255, 0.1), transparent 34%),
+    linear-gradient(180deg, rgba(15, 17, 23, 0.985), rgba(10, 12, 17, 0.99));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    inset 0 -24px 36px rgba(0, 0, 0, 0.16),
+    0 20px 42px rgba(0, 0, 0, 0.34),
+    0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 0 42px rgba(0, 240, 94, 0.07),
+    0 0 58px rgba(138, 60, 255, 0.09);
+}
+
+.weekday-room-card .panel__glow {
+  inset: 1px;
+  border-radius: 25px;
+  background:
+    radial-gradient(circle at 10% 8%, rgba(0, 240, 94, 0.16), transparent 28%),
+    radial-gradient(circle at 92% 88%, rgba(138, 60, 255, 0.18), transparent 32%),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.05), transparent 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 52%);
+  clip-path: inset(0 round 25px);
+  opacity: 0.9;
+}
+
+.weekday-room-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 26px;
+  padding: 1px;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 36%, rgba(138, 60, 255, 0.18) 100%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.weekday-room-card::after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  top: 18px;
+  height: 22px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.015));
+  filter: blur(10px);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.weekday-room-card__nameplate {
+  position: absolute;
+  left: 14px;
+  top: -15px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 214px;
+  min-height: 46px;
+  padding: 0 24px;
+  border-radius: 18px 18px 10px 10px;
+  border: 2px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 0;
+  background:
+    linear-gradient(180deg, rgba(13, 16, 23, 0.98), rgba(8, 10, 14, 0.98)),
+    linear-gradient(90deg, rgba(0, 240, 94, 0.08), rgba(138, 60, 255, 0.08));
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.22),
+    0 0 20px rgba(0, 240, 94, 0.1),
+    0 0 24px rgba(138, 60, 255, 0.1);
+}
+
+.weekday-room-card__nameplate {
+  overflow: hidden;
+}
+
+.weekday-room-card__nameplate span,
+.weekday-room-card__nameplate .weekday-room-card__name {
+  position: relative;
+  z-index: 1;
+}
+
+.weekday-room-card__nameplate::selection {
+  background: transparent;
+}
+
+.weekday-room-card__nameplate::before,
+.weekday-room-card__nameplate::after {
+  content: "";
+  position: absolute;
+  bottom: -12px;
+  width: 18px;
+  height: 18px;
+  background: transparent;
+  pointer-events: none;
+}
+
+.weekday-room-card__nameplate::before {
+  left: -2px;
+  border-top-right-radius: 16px;
+  box-shadow: 6px -6px 0 0 rgba(8, 10, 14, 0.98);
+}
+
+.weekday-room-card__nameplate::after {
+  right: -2px;
+  border-top-left-radius: 16px;
+  box-shadow: -6px -6px 0 0 rgba(8, 10, 14, 0.98);
+}
+
+.weekday-room-card__name {
+  font-family: "Korataki", sans-serif;
+  font-size: 26px;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: #fbfbfd;
+  text-shadow:
+    0 0 10px rgba(255, 255, 255, 0.14),
+    0 0 18px rgba(138, 60, 255, 0.2),
+    0 0 14px rgba(0, 240, 94, 0.14);
+}
+
+.weekday-room-card__nameplate::after {
+  right: -2px;
+  border-top-left-radius: 16px;
+  box-shadow: -6px -6px 0 0 rgba(8, 10, 14, 0.98);
+}
+
+.weekday-room-card__nameplate::before {
+  left: -2px;
+  border-top-right-radius: 16px;
+  box-shadow: 6px -6px 0 0 rgba(8, 10, 14, 0.98);
+}
+
+.weekday-room-card__nameplate > .weekday-room-card__name::before {
+  content: "";
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  top: 50%;
+  height: 18px;
+  transform: translateY(-50%);
+  background: linear-gradient(90deg, rgba(0, 240, 94, 0.06), rgba(138, 60, 255, 0.08));
+  filter: blur(14px);
+  opacity: 0.8;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.weekday-room-card__table {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 8px;
+}
+
+.weekday-room-card__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.56fr) minmax(128px, 0.58fr) minmax(128px, 0.58fr);
+  gap: 8px;
+}
+
+.weekday-room-card__cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 47px;
+  padding: 8px 13px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012)),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.018), rgba(255, 255, 255, 0.006)),
+    rgba(255, 255, 255, 0.018);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    inset 0 -10px 18px rgba(0, 0, 0, 0.12),
+    0 8px 18px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.weekday-room-card__cell--label {
+  justify-content: flex-start;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  padding-left: 18px;
+  color: rgba(248, 249, 251, 0.94);
+  background:
+    linear-gradient(90deg, rgba(0, 240, 94, 0.075), rgba(0, 240, 94, 0.02) 34%, transparent 100%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.032), rgba(255, 255, 255, 0.01)),
+    rgba(255, 255, 255, 0.018);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18);
+}
+
+.weekday-room-card__cell--head-label {
+  justify-content: center;
+  color: rgba(248, 249, 251, 0.84);
+  font-size: 14.5px;
+  letter-spacing: 0.09em;
+  background:
+    linear-gradient(90deg, rgba(0, 240, 94, 0.11), rgba(0, 240, 94, 0.035)),
+    rgba(255, 255, 255, 0.018);
+}
+
+.weekday-room-card__cell--head {
+  color: rgba(248, 249, 251, 0.82);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.042), rgba(255, 255, 255, 0.012)),
+    rgba(255, 255, 255, 0.022);
+  white-space: nowrap;
+}
+
+.weekday-room-card__cell--value {
+  font-family: "Montserrat", sans-serif;
+  font-size: 33px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #fbfbfd;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.016)),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.02), rgba(138, 60, 255, 0.03));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -12px 20px rgba(0, 0, 0, 0.14),
+    0 10px 18px rgba(0, 0, 0, 0.14);
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.25),
+    0 0 11px rgba(255, 255, 255, 0.09);
+}
+
+.weekday-room-card__row:not(.weekday-room-card__row--head) .weekday-room-card__cell--value {
+  backdrop-filter: blur(8px);
+}
+
+.weekday-room-card__cell--value-lavender {
+  color: #BA55D3;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.016)),
+    linear-gradient(145deg, rgba(76, 8, 76, 0.54), rgba(139, 0, 139, 0.26)),
+    rgba(35, 16, 35, 0.34);
+  border-color: rgba(139, 0, 139, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -12px 20px rgba(0, 0, 0, 0.14),
+    0 10px 18px rgba(0, 0, 0, 0.14),
+    0 0 22px rgba(139, 0, 139, 0.2);
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.25),
+    0 0 12px rgba(242, 200, 242, 0.18);
+}
+
+.weekday-room-card__cell--night {
+  grid-column: span 2;
+  justify-content: space-between;
+  gap: 16px;
+  padding-left: 20px;
+  padding-right: 20px;
+  background:
+    linear-gradient(90deg, rgba(138, 60, 255, 0.18), rgba(138, 60, 255, 0.06)),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.042), rgba(255, 255, 255, 0.012));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -12px 20px rgba(0, 0, 0, 0.14),
+    0 10px 18px rgba(0, 0, 0, 0.14),
+    0 0 14px rgba(138, 60, 255, 0.1);
+}
+
+.weekday-room-card__night-time {
+  color: rgba(248, 249, 251, 0.74);
+  font-size: 13.5px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.weekday-room-card__night-value {
+  font-family: "Montserrat", sans-serif;
+  font-size: 35px;
+  font-weight: 800;
+  letter-spacing: 0;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: #5FA86B;
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.24),
+    0 0 13px rgba(95, 168, 107, 0.16);
+}
+
+.weekday-room-grid__footnotes {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  margin-top: 12px;
+  padding: 0 88px;
+  position: relative;
+  z-index: 1;
+}
+
+.weekday-room-grid__footnotes::before {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: -8px;
+  bottom: -8px;
+  border-radius: 999px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.025), transparent 48%),
+    linear-gradient(180deg, rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0));
+  filter: blur(16px);
+  opacity: 0.8;
+  pointer-events: none;
+}
+
+.weekday-room-grid__footnote {
+  margin: 0;
+  max-width: 1380px;
+  text-align: center;
+  color: rgba(248, 249, 251, 0.38);
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.46);
+}
+
+.weekday-room-grid__footnote--detail {
+  font-size: 13px;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.weekday-room-grid__footnote--legal {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(248, 249, 251, 0.5);
+}
+
+.scene--weekday-room-grid .watermark {
+  opacity: 0.04;
+  bottom: -30px;
+  font-size: 78px;
+}
+
+.scene--motion {
+  isolation: isolate;
+  --motion-green-x: 18%;
+  --motion-green-y: 24%;
+  --motion-green-opacity: 0.16;
+  --motion-green-scale: 1.04;
+  --motion-purple-x: 84%;
+  --motion-purple-y: 16%;
+  --motion-purple-opacity: 0.16;
+  --motion-purple-scale: 1.04;
+  --motion-veil-opacity: 0.12;
+  --motion-veil-shift: 50%;
+  --motion-header-sweep-position: -18%;
+  --motion-header-sweep-opacity: 0;
+  --motion-header-glow: 0.2;
+  --motion-badge-glow: 0.2;
+  --motion-brand-glow: 0.14;
+  --motion-card-sweep-position: -24%;
+  --motion-card-sweep-opacity: 0;
+  --motion-card-edge: 0.22;
+  --motion-card-glow: 0.18;
+  --motion-nameplate-glow: 0.18;
+  --motion-value-glow: 0.12;
+}
+
+.scene--motion .scene__header,
+.scene--motion .content,
+.scene--motion .watermark {
+  position: relative;
+  z-index: 2;
+}
+
+.weekday-room-motion {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.weekday-room-motion__ambient,
+.weekday-room-motion__veil {
+  position: absolute;
+  pointer-events: none;
+}
+
+.weekday-room-motion__ambient {
+  width: 58%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  filter: blur(92px);
+  mix-blend-mode: screen;
+}
+
+.weekday-room-motion__ambient--green {
+  left: var(--motion-green-x);
+  top: var(--motion-green-y);
+  transform: translate(-50%, -50%) scale(var(--motion-green-scale));
+  opacity: var(--motion-green-opacity);
+  background:
+    radial-gradient(circle at 46% 44%, rgba(0, 240, 94, 0.62) 0 12%, rgba(0, 240, 94, 0.18) 24%, transparent 58%),
+    radial-gradient(circle at 58% 58%, rgba(255, 255, 255, 0.12) 0 8%, transparent 26%);
+}
+
+.weekday-room-motion__ambient--purple {
+  left: var(--motion-purple-x);
+  top: var(--motion-purple-y);
+  transform: translate(-50%, -50%) scale(var(--motion-purple-scale));
+  opacity: var(--motion-purple-opacity);
+  background:
+    radial-gradient(circle at 52% 42%, rgba(138, 60, 255, 0.56) 0 12%, rgba(138, 60, 255, 0.16) 26%, transparent 58%),
+    radial-gradient(circle at 46% 56%, rgba(255, 255, 255, 0.12) 0 8%, transparent 26%);
+}
+
+.weekday-room-motion__veil {
+  inset: -16%;
+  opacity: var(--motion-veil-opacity);
+  mix-blend-mode: screen;
+  background:
+    linear-gradient(
+      118deg,
+      transparent calc(var(--motion-veil-shift) - 30%),
+      rgba(255, 255, 255, 0.04) calc(var(--motion-veil-shift) - 18%),
+      rgba(255, 255, 255, 0.16) calc(var(--motion-veil-shift) - 5%),
+      rgba(255, 255, 255, 0.04) calc(var(--motion-veil-shift) + 8%),
+      transparent calc(var(--motion-veil-shift) + 24%)
+    ),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.05), transparent 34%);
+  filter: blur(34px);
+}
+
+.scene--motion .scene__header--weekday-room-grid::after {
+  background:
+    radial-gradient(circle at 18% 52%, rgba(0, 240, 94, calc(0.06 + var(--motion-header-glow) * 0.1)), transparent 24%),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, calc(0.04 + var(--motion-header-glow) * 0.08)), transparent 22%),
+    radial-gradient(circle at 82% 46%, rgba(138, 60, 255, calc(0.06 + var(--motion-badge-glow) * 0.1)), transparent 24%);
+}
+
+.scene--motion .scene__header--weekday-room-grid .title-stack::before {
+  background:
+    linear-gradient(
+      120deg,
+      transparent calc(var(--motion-header-sweep-position) - 16%),
+      rgba(255, 255, 255, calc(var(--motion-header-sweep-opacity) * 0.16)) calc(var(--motion-header-sweep-position) - 6%),
+      rgba(255, 255, 255, calc(var(--motion-header-sweep-opacity) * 0.56)) var(--motion-header-sweep-position),
+      rgba(255, 255, 255, calc(var(--motion-header-sweep-opacity) * 0.18)) calc(var(--motion-header-sweep-position) + 8%),
+      transparent calc(var(--motion-header-sweep-position) + 18%)
+    ),
+    radial-gradient(circle at 24% 26%, rgba(0, 0, 0, 0.62), transparent 48%),
+    linear-gradient(135deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.24));
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.16),
+    0 0 36px rgba(0, 240, 94, calc(0.05 + var(--motion-header-glow) * 0.09)),
+    0 0 42px rgba(138, 60, 255, calc(0.04 + var(--motion-header-glow) * 0.08));
+}
+
+.scene--motion .scene__header--weekday-room-grid .day-badge {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 22px 46px rgba(138, 60, 255, calc(0.22 + var(--motion-badge-glow) * 0.18)),
+    0 0 34px rgba(138, 60, 255, calc(0.1 + var(--motion-badge-glow) * 0.16)),
+    0 0 22px rgba(255, 255, 255, calc(0.04 + var(--motion-badge-glow) * 0.08));
+}
+
+.scene--motion .scene__header--weekday-room-grid .day-badge::before {
+  background:
+    linear-gradient(
+      118deg,
+      transparent calc(var(--motion-header-sweep-position) - 12%),
+      rgba(255, 255, 255, calc(var(--motion-header-sweep-opacity) * 0.1)) calc(var(--motion-header-sweep-position) - 3%),
+      rgba(255, 255, 255, calc(var(--motion-header-sweep-opacity) * 0.3)) calc(var(--motion-header-sweep-position) + 4%),
+      transparent calc(var(--motion-header-sweep-position) + 13%)
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 42%),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.14), transparent 32%);
+}
+
+.scene--motion .scene__header--weekday-room-grid .brand-block__logo {
+  filter:
+    drop-shadow(0 14px 28px rgba(0, 0, 0, 0.3))
+    drop-shadow(0 0 26px rgba(0, 240, 94, calc(0.08 + var(--motion-brand-glow) * 0.1)))
+    drop-shadow(0 0 24px rgba(138, 60, 255, calc(0.06 + var(--motion-brand-glow) * 0.08)))
+    drop-shadow(0 0 14px rgba(255, 255, 255, calc(0.05 + var(--motion-brand-glow) * 0.04)));
+}
+
+.scene--motion .weekday-room-card {
+  border-color: rgba(255, 255, 255, calc(0.12 + var(--motion-card-edge) * 0.08));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.08 + var(--motion-card-edge) * 0.06)),
+    inset 0 -24px 36px rgba(0, 0, 0, 0.16),
+    0 22px 44px rgba(0, 0, 0, 0.34),
+    0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 0 44px rgba(0, 240, 94, calc(0.04 + var(--motion-card-glow) * 0.12)),
+    0 0 58px rgba(138, 60, 255, calc(0.05 + var(--motion-card-glow) * 0.14));
+}
+
+.scene--motion .weekday-room-card .panel__glow {
+  background:
+    radial-gradient(circle at 10% 8%, rgba(0, 240, 94, calc(0.12 + var(--motion-card-glow) * 0.14)), transparent 28%),
+    radial-gradient(circle at 92% 88%, rgba(138, 60, 255, calc(0.12 + var(--motion-card-glow) * 0.18)), transparent 32%),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, calc(0.04 + var(--motion-card-glow) * 0.06)), transparent 42%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 52%);
+}
+
+.scene--motion .weekday-room-card::before {
+  opacity: calc(0.58 + var(--motion-card-edge) * 0.28);
+}
+
+.scene--motion .weekday-room-card::after {
+  left: 14px;
+  right: 14px;
+  top: 10px;
+  height: 42px;
+  background:
+    linear-gradient(
+      120deg,
+      transparent calc(var(--motion-card-sweep-position) - 18%),
+      rgba(255, 255, 255, calc(var(--motion-card-sweep-opacity) * 0.16)) calc(var(--motion-card-sweep-position) - 8%),
+      rgba(255, 255, 255, calc(var(--motion-card-sweep-opacity) * 0.44)) var(--motion-card-sweep-position),
+      rgba(255, 255, 255, calc(var(--motion-card-sweep-opacity) * 0.12)) calc(var(--motion-card-sweep-position) + 10%),
+      transparent calc(var(--motion-card-sweep-position) + 20%)
+    );
+  filter: blur(10px);
+  opacity: 0.92;
+}
+
+.scene--motion .weekday-room-card__nameplate {
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.22),
+    0 0 22px rgba(0, 240, 94, calc(0.08 + var(--motion-nameplate-glow) * 0.12)),
+    0 0 28px rgba(138, 60, 255, calc(0.08 + var(--motion-nameplate-glow) * 0.14));
+}
+
+.scene--motion .weekday-room-card__name {
+  text-shadow:
+    0 0 10px rgba(255, 255, 255, 0.14),
+    0 0 18px rgba(138, 60, 255, calc(0.12 + var(--motion-nameplate-glow) * 0.12)),
+    0 0 14px rgba(0, 240, 94, calc(0.1 + var(--motion-nameplate-glow) * 0.08));
+}
+
+.scene--motion .weekday-room-card__nameplate > .weekday-room-card__name::before {
+  opacity: calc(0.62 + var(--motion-nameplate-glow) * 0.36);
+}
+
+.scene--motion .weekday-room-card__cell--value {
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.25),
+    0 0 11px rgba(255, 255, 255, calc(0.07 + var(--motion-value-glow) * 0.14));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -12px 20px rgba(0, 0, 0, 0.14),
+    0 10px 18px rgba(0, 0, 0, 0.14),
+    0 0 16px rgba(255, 255, 255, calc(var(--motion-value-glow) * 0.08));
+}
+
+.scene--motion .weekday-room-card__cell--value-lavender {
+  color: #BA55D3;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    inset 0 -12px 20px rgba(0, 0, 0, 0.14),
+    0 10px 18px rgba(0, 0, 0, 0.14),
+    0 0 16px rgba(255, 255, 255, calc(var(--motion-value-glow) * 0.06)),
+    0 0 24px rgba(139, 0, 139, calc(0.12 + var(--motion-value-glow) * 0.18));
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.25),
+    0 0 13px rgba(246, 210, 246, calc(0.1 + var(--motion-value-glow) * 0.18));
+}
+
+.scene--motion .weekday-room-card__night-value {
+  text-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.24),
+    0 0 13px rgba(95, 168, 107, calc(0.06 + var(--motion-value-glow) * 0.12));
+}
+
+.scene--motion-fresh .weekday-room-motion__ambient--green {
+  filter: blur(84px);
+}
+
+.scene--motion-fresh .weekday-room-motion__veil {
+  background:
+    linear-gradient(
+      118deg,
+      transparent calc(var(--motion-veil-shift) - 28%),
+      rgba(0, 240, 94, 0.04) calc(var(--motion-veil-shift) - 14%),
+      rgba(255, 255, 255, 0.12) calc(var(--motion-veil-shift) - 3%),
+      rgba(138, 60, 255, 0.06) calc(var(--motion-veil-shift) + 7%),
+      transparent calc(var(--motion-veil-shift) + 22%)
+    );
+}
+
+.scene--motion-fresh .scene__header--weekday-room-grid .day-badge {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 22px 46px rgba(138, 60, 255, calc(0.2 + var(--motion-badge-glow) * 0.16)),
+    0 0 26px rgba(0, 240, 94, calc(0.06 + var(--motion-badge-glow) * 0.1)),
+    0 0 26px rgba(138, 60, 255, calc(0.08 + var(--motion-badge-glow) * 0.12));
+}
+
+.scene--motion-neon .weekday-room-motion__ambient {
+  filter: blur(82px);
+}
+
+.scene--motion-neon .weekday-room-motion__veil {
+  background:
+    linear-gradient(
+      118deg,
+      transparent calc(var(--motion-veil-shift) - 26%),
+      rgba(0, 240, 94, 0.06) calc(var(--motion-veil-shift) - 12%),
+      rgba(255, 255, 255, 0.16) calc(var(--motion-veil-shift) - 2%),
+      rgba(138, 60, 255, 0.12) calc(var(--motion-veil-shift) + 8%),
+      transparent calc(var(--motion-veil-shift) + 24%)
+    );
+}
+
+.scene--motion-neon .scene__header--weekday-room-grid .title-stack::before {
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.16),
+    0 0 40px rgba(0, 240, 94, calc(0.08 + var(--motion-header-glow) * 0.12)),
+    0 0 50px rgba(138, 60, 255, calc(0.08 + var(--motion-header-glow) * 0.12));
+}
+
+.scene--motion-neon .weekday-room-card {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, calc(0.08 + var(--motion-card-edge) * 0.08)),
+    inset 0 -24px 36px rgba(0, 0, 0, 0.16),
+    0 22px 44px rgba(0, 0, 0, 0.34),
+    0 0 0 1px rgba(255, 255, 255, 0.02),
+    0 0 52px rgba(0, 240, 94, calc(0.08 + var(--motion-card-glow) * 0.16)),
+    0 0 66px rgba(138, 60, 255, calc(0.1 + var(--motion-card-glow) * 0.18));
+}
+
+.scene--motion-neon .weekday-room-card__nameplate {
+  box-shadow:
+    0 12px 24px rgba(0, 0, 0, 0.22),
+    0 0 26px rgba(0, 240, 94, calc(0.1 + var(--motion-nameplate-glow) * 0.14)),
+    0 0 34px rgba(138, 60, 255, calc(0.12 + var(--motion-nameplate-glow) * 0.18));
+}
+
+.scene--motion-neon .weekday-room-card__cell--night {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.07),
+    inset 0 -12px 20px rgba(0, 0, 0, 0.14),
+    0 10px 18px rgba(0, 0, 0, 0.14),
+    0 0 18px rgba(138, 60, 255, calc(0.1 + var(--motion-card-glow) * 0.16));
 }
 
 .segment-layout {

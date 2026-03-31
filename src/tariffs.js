@@ -64,6 +64,119 @@
     },
   };
 
+  const ROOM_DEFINITIONS = {
+    bootcamp: {
+      item: "Bootcamp",
+      platform: "pc",
+      frame: "01 / 06",
+      badge: "Bootcamp",
+      category: "Компьютерная комната",
+      accent: "green",
+      summary: "Отдельный экран для зала Bootcamp со всеми основными тарифами и спецпредложениями.",
+    },
+    squad: {
+      item: "Squad",
+      platform: "pc",
+      frame: "02 / 06",
+      badge: "Squad",
+      category: "Компьютерная комната",
+      accent: "green",
+      summary: "Отдельный экран для зала Squad со всеми основными тарифами и спецпредложениями.",
+    },
+    trio: {
+      item: "Trio",
+      platform: "pc",
+      frame: "03 / 06",
+      badge: "Trio",
+      category: "Компьютерная комната",
+      accent: "green",
+      summary: "Отдельный экран для зала Trio со всеми основными тарифами и спецпредложениями.",
+    },
+    duo: {
+      item: "Duo",
+      platform: "pc",
+      frame: "04 / 06",
+      badge: "Duo",
+      category: "Компьютерная комната",
+      accent: "green",
+      summary: "Отдельный экран для зала Duo со всеми основными тарифами и спецпредложениями.",
+    },
+    solo: {
+      item: "Solo",
+      platform: "pc",
+      frame: "05 / 06",
+      badge: "Solo",
+      category: "Компьютерная комната",
+      accent: "purple",
+      summary: "Отдельный экран для зала Solo со всеми основными тарифами и спецпредложениями.",
+    },
+    ps5: {
+      item: "PS5",
+      platform: "ps",
+      frame: "06 / 06",
+      badge: "PS5",
+      category: "Консольная зона",
+      accent: "green",
+      summary: "Отдельный экран для PlayStation 5 с дневными, вечерними и ночными тарифами.",
+    },
+  };
+
+  const ROOM_MAIN_GROUPS = [
+    {
+      scheduleId: "weekday",
+      slotType: "day",
+      badge: "Будни / День",
+      label: "Пн-Чт",
+    },
+    {
+      scheduleId: "weekday",
+      slotType: "evening",
+      badge: "Будни / Вечер",
+      label: "Пн-Чт",
+    },
+    {
+      scheduleId: "weekend",
+      slotType: "day",
+      badge: "Выходные / День",
+      label: "Пт-Вс",
+    },
+    {
+      scheduleId: "weekend",
+      slotType: "evening",
+      badge: "Выходные / Вечер",
+      label: "Пт-Вс",
+    },
+  ];
+
+  const ROOM_SPECIAL_GROUPS = [
+    {
+      scheduleId: "weekday",
+      slotType: "morning",
+      badge: "Утро / Будни",
+      label: "Пн-Чт",
+    },
+    {
+      scheduleId: "weekday",
+      slotType: "night",
+      badge: "Ночь / Будни",
+      label: "Пн-Чт",
+    },
+    {
+      scheduleId: "weekend",
+      slotType: "morning",
+      badge: "Утро / Выходные",
+      label: "Пт-Вс",
+    },
+    {
+      scheduleId: "weekend",
+      slotType: "night",
+      badge: "Ночь / Выходные",
+      label: "Пт-Вс",
+    },
+  ];
+
+  const WEEKDAY_ROOM_GRID_ORDER = ["Bootcamp", "Trio", "Solo", "Squad", "Duo", "PS5"];
+
   window.strikeArenaSlidesReadyState = "loading";
   window.strikeArenaSlidesReady = loadStrikeArenaSlides()
     .then((config) => {
@@ -89,11 +202,16 @@
 
     return {
       meta: META,
-      slides: Object.fromEntries(
-        Object.entries(SLIDE_DEFINITIONS).map(([slideId, definition]) => {
+      slides: Object.fromEntries([
+        ...Object.entries(SLIDE_DEFINITIONS).map(([slideId, definition]) => {
           return [slideId, buildSlide(definition, rows)];
         }),
-      ),
+        ["weekday-rooms", buildWeekdayRoomGridSlide(rows)],
+        ["weekend-rooms", buildWeekendRoomGridSlide(rows)],
+        ...Object.entries(ROOM_DEFINITIONS).map(([slideId, definition]) => {
+          return [slideId, buildRoomSlide(definition, rows)];
+        }),
+      ]),
     };
   }
 
@@ -147,6 +265,175 @@
       .slice()
       .sort(compareByDisplayOrder)
       .map((row) => [row.item, row.price]);
+  }
+
+  function buildRoomSlide(definition, rows) {
+    return {
+      kind: "room",
+      frame: definition.frame,
+      badge: definition.badge,
+      slotLabel: definition.category,
+      slotTime: "Все тарифы комнаты",
+      summary: definition.summary,
+      accent: definition.accent,
+      headerEyebrow: "Отдельные фреймы",
+      headerTitle: "Комнаты",
+      platform: definition.platform,
+      roomName: definition.item,
+      roomCategory: definition.category,
+      mainGroups: ROOM_MAIN_GROUPS.map((group) => {
+        const groupRows = findRows(rows, group.scheduleId, group.slotType);
+        return {
+          badge: group.badge,
+          label: group.label,
+          timeWindow: extractTimeWindow(groupRows, group.scheduleId, group.slotType),
+          prices: buildRoomDurationPrices(
+            groupRows,
+            definition.platform,
+            definition.item,
+            group.scheduleId,
+            group.slotType,
+          ),
+        };
+      }),
+      specialGroups: ROOM_SPECIAL_GROUPS.map((group) => {
+        const groupRows = rows.filter((row) => {
+          return row.scheduleId === group.scheduleId && row.slotType === group.slotType;
+        });
+
+        if (groupRows.length === 0) {
+          return null;
+        }
+
+        const entry = groupRows.find((row) => {
+          return row.platform === definition.platform && row.item === definition.item;
+        });
+
+        if (!entry) {
+          return null;
+        }
+
+        return {
+          badge: group.badge,
+          label: group.label,
+          timeWindow: extractTimeWindow(groupRows, group.scheduleId, group.slotType),
+          price: entry.price,
+        };
+      }).filter(Boolean),
+    };
+  }
+
+  function buildRoomDurationPrices(rows, platform, item, scheduleId, slotType) {
+    return DURATION_SEQUENCE.map((durationHours) => {
+      const entry = findPrice(rows, platform, item, durationHours, scheduleId, slotType);
+      return [DURATION_LABELS[durationHours], entry.price];
+    });
+  }
+
+  function buildWeekdayRoomGridSlide(rows) {
+    const dayRows = findRows(rows, "weekday", "day");
+    const eveningRows = findRows(rows, "weekday", "evening");
+    const nightRows = findRows(rows, "weekday", "night");
+
+    return {
+      kind: "weekday-room-grid",
+      frame: "01 / 01",
+      badge: "Будни",
+      slotLabel: "Вс-Пт",
+      slotTime: "22:00-17:00",
+      headerEyebrow: "Тарифы по комнатам",
+      headerTitle: "Прайс-лист",
+      dayColumnLabel: "08:00-17:00",
+      eveningColumnLabel: "17:00-8:00",
+      eveningValueTone: "lavender",
+      footerNotes: [
+        "*Выходные - время с 17:00 пятницы ( или препраздничного дня ) до 22:00 воскресенья( или последнего праздничного дня)",
+        "ПРИ ОПЛАТЕ УСЛУГ ВЫ СОГЛАШАЕТЕСЬ С ПРАВИЛАМИ КЛУБА",
+      ],
+      roomCards: WEEKDAY_ROOM_GRID_ORDER.map((item) => {
+        const platform = item === "PS5" ? "ps" : "pc";
+        const nightEntry = nightRows.find((row) => row.platform === platform && row.item === item);
+
+        return {
+          name: item,
+          rows: [
+            {
+              label: "1 час",
+              dayPrice: findPrice(dayRows, platform, item, "1", "weekday", "day").price,
+              eveningPrice: findPrice(eveningRows, platform, item, "1", "weekday", "evening").price,
+            },
+            {
+              label: "3 часа",
+              dayPrice: findPrice(dayRows, platform, item, "3", "weekday", "day").price,
+              eveningPrice: findPrice(eveningRows, platform, item, "3", "weekday", "evening").price,
+            },
+            {
+              label: "5 часов",
+              dayPrice: findPrice(dayRows, platform, item, "5", "weekday", "day").price,
+              eveningPrice: findPrice(eveningRows, platform, item, "5", "weekday", "evening").price,
+            },
+            {
+              label: "Ночь",
+              mergedPrice: nightEntry ? nightEntry.price : "—",
+              mergedTime: "22:00-10:00",
+            },
+          ],
+        };
+      }),
+    };
+  }
+
+  function buildWeekendRoomGridSlide(rows) {
+    const dayRows = findRows(rows, "weekend", "day");
+    const eveningRows = findRows(rows, "weekend", "evening");
+    const nightRows = findRows(rows, "weekend", "night");
+
+    return {
+      kind: "weekday-room-grid",
+      frame: "01 / 01",
+      badge: "Выходные",
+      slotLabel: "ПТ-ВС",
+      slotTime: "17:00-22:00",
+      headerEyebrow: "Тарифы по комнатам",
+      headerTitle: "Прайс-лист",
+      dayColumnLabel: "08:00-17:00",
+      eveningColumnLabel: "17:00-8:00",
+      eveningValueTone: "lavender",
+      footerNotes: [
+        "*Будни - время с 22:00 воскресенья ( или последнего праздничного дня ) до 17:00 пятницы ( или предпраздничного дня )",
+        "ПРИ ОПЛАТЕ УСЛУГ ВЫ СОГЛАШАЕТЕСЬ С ПРАВИЛАМИ КЛУБА",
+      ],
+      roomCards: WEEKDAY_ROOM_GRID_ORDER.map((item) => {
+        const platform = item === "PS5" ? "ps" : "pc";
+        const nightEntry = nightRows.find((row) => row.platform === platform && row.item === item);
+
+        return {
+          name: item,
+          rows: [
+            {
+              label: "1 час",
+              dayPrice: findPrice(dayRows, platform, item, "1", "weekend", "day").price,
+              eveningPrice: findPrice(eveningRows, platform, item, "1", "weekend", "evening").price,
+            },
+            {
+              label: "3 часа",
+              dayPrice: findPrice(dayRows, platform, item, "3", "weekend", "day").price,
+              eveningPrice: findPrice(eveningRows, platform, item, "3", "weekend", "evening").price,
+            },
+            {
+              label: "5 часов",
+              dayPrice: findPrice(dayRows, platform, item, "5", "weekend", "day").price,
+              eveningPrice: findPrice(eveningRows, platform, item, "5", "weekend", "evening").price,
+            },
+            {
+              label: "Ночь",
+              mergedPrice: nightEntry ? nightEntry.price : "—",
+              mergedTime: "22:00-10:00",
+            },
+          ],
+        };
+      }),
+    };
   }
 
   function findRows(rows, scheduleId, slotType) {

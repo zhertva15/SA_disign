@@ -36,8 +36,9 @@
       scene = buildTransitionScene(meta, fromSlide, toSlide, state.progress);
     } else {
       const slide = resolveSlide(state.slide);
-      document.title = `${meta.brandLabel} | ${slide.badge}`;
-      scene = buildSlideScene(meta, slide);
+      const motionLabel = state.motionVariant ? ` | ${state.motionVariant}` : "";
+      document.title = `${meta.brandLabel} | ${slide.badge}${motionLabel}`;
+      scene = buildSlideScene(meta, slide, state);
     }
 
     root.replaceChildren(scene);
@@ -89,6 +90,8 @@
       from: params.get("from") || params.get("slide") || "weekday-day",
       to: params.get("to") || "weekday-evening",
       progress: params.get("progress") || "0",
+      motionVariant: params.get("motionVariant") || "",
+      motionProgress: params.get("motionProgress") || "0",
     };
   }
 
@@ -99,8 +102,10 @@
     const from = resolveSlideId(stateInput.from || fallbackPair.from);
     const to = resolveSlideId(stateInput.to || fallbackPair.to);
     const progress = clamp(Number.parseFloat(stateInput.progress ?? 0) || 0, 0, 1);
+    const motionVariant = normalizeMotionVariant(stateInput.motionVariant);
+    const motionProgress = clamp(Number.parseFloat(stateInput.motionProgress ?? 0) || 0, 0, 1);
 
-    return { scene, slide, from, to, progress };
+    return { scene, slide, from, to, progress, motionVariant, motionProgress };
   }
 
   function defaultTransitionTarget(slideId) {
@@ -128,9 +133,40 @@
     };
   }
 
-  function buildSlideScene(metaConfig, slideConfig) {
-    const scene = h("section", "scene scene--segment");
-    scene.append(buildChrome(metaConfig, slideConfig), buildSegmentSlide(slideConfig), buildWatermark());
+  function buildSlideScene(metaConfig, slideConfig, sceneState = {}) {
+    const sceneClasses = ["scene", "scene--segment"];
+    const isWeekdayRoomGrid = slideConfig.kind === "weekday-room-grid";
+    const motionVariant = isWeekdayRoomGrid ? normalizeMotionVariant(sceneState.motionVariant) : null;
+
+    if (isWeekdayRoomGrid) {
+      sceneClasses.push("scene--weekday-room-grid");
+    }
+
+    if (motionVariant) {
+      sceneClasses.push("scene--motion", `scene--motion-${motionVariant}`);
+    }
+
+    const scene = h("section", sceneClasses.join(" "));
+    let content;
+
+    if (slideConfig.kind === "weekday-room-grid") {
+      content = buildWeekdayRoomGrid(slideConfig);
+    } else if (slideConfig.kind === "room") {
+      content = buildRoomSlide(slideConfig);
+    } else {
+      content = buildSegmentSlide(slideConfig);
+    }
+
+    if (motionVariant) {
+      scene.dataset.motionVariant = motionVariant;
+      applyWeekdayRoomMotionVariables(
+        scene,
+        buildWeekdayRoomMotionState(motionVariant, sceneState.motionProgress ?? 0),
+      );
+      scene.append(buildWeekdayRoomMotionLayer());
+    }
+
+    scene.append(buildChrome(metaConfig, slideConfig), content, buildWatermark());
     return scene;
   }
 
@@ -325,12 +361,18 @@
   }
 
   function buildChrome(metaConfig, slideConfig) {
-    const header = h("header", "scene__header");
+    const headerClass =
+      slideConfig.kind === "weekday-room-grid"
+        ? "scene__header scene__header--weekday-room-grid"
+        : "scene__header";
+    const header = h("header", headerClass);
+    const eyebrowText = slideConfig.headerEyebrow || metaConfig.subtitle;
+    const titleText = slideConfig.headerTitle || metaConfig.title;
 
     const titleStack = h("div", "title-stack");
     titleStack.append(
-      h("p", "title-stack__eyebrow", metaConfig.subtitle),
-      h("h1", "title-stack__title", metaConfig.title),
+      h("p", "title-stack__eyebrow", eyebrowText),
+      h("h1", "title-stack__title", titleText),
     );
 
     const badgeWrap = h("div", "day-badge-wrap");
@@ -345,6 +387,86 @@
 
     header.append(titleStack, badgeWrap, brand);
     return header;
+  }
+
+  function buildRoomSlide(slideConfig) {
+    const accent = slideConfig.accent || "green";
+    const content = h("section", `content content--room content--room-${accent}`);
+    const layout = h("div", "room-layout");
+
+    const hero = h("article", `panel room-hero room-hero--${accent}`);
+    hero.append(
+      h("div", "panel__glow"),
+      h("p", "panel__eyebrow", slideConfig.roomCategory),
+      h("h2", "room-hero__title", slideConfig.roomName),
+      h("p", "room-hero__summary", slideConfig.summary),
+    );
+
+    const heroMeta = h("div", "room-hero__meta");
+    heroMeta.append(
+      buildRoomMetaItem("Формат", slideConfig.platform === "ps" ? "PS5" : "PC"),
+      buildRoomMetaItem("Фрейм", slideConfig.frame),
+      buildRoomMetaItem("Источник", "data/tariffs.csv"),
+    );
+    hero.append(heroMeta);
+
+    const mainGrid = h("div", "room-main-grid");
+    slideConfig.mainGroups.forEach((group) => {
+      mainGrid.append(buildRoomGroupCard(group));
+    });
+
+    const specialPanel = h("article", `panel room-specials room-specials--${accent}`);
+    specialPanel.append(
+      h("div", "panel__glow"),
+      h("p", "panel__eyebrow", "Спецтарифы"),
+      h("h2", "room-specials__title", "Отдельные условия"),
+    );
+
+    const specialList = h("div", "room-specials__list");
+    if (slideConfig.specialGroups.length > 0) {
+      slideConfig.specialGroups.forEach((group) => {
+        specialList.append(buildRoomSpecialCard(group));
+      });
+    } else {
+      specialList.append(
+        buildRoomSpecialCard({
+          badge: "Без спецтарифа",
+          label: "Инфо",
+          timeWindow: "Нужно подтвердить отдельно",
+          price: "—",
+        }),
+      );
+    }
+    specialPanel.append(specialList);
+
+    layout.append(hero, mainGrid, specialPanel);
+    content.append(layout);
+    return content;
+  }
+
+  function buildWeekdayRoomGrid(slideConfig) {
+    const content = h("section", "content content--weekday-room-grid");
+    const layout = h("div", "weekday-room-grid");
+
+    slideConfig.roomCards.forEach((cardConfig, cardIndex) => {
+      layout.append(buildWeekdayRoomCard(cardConfig, slideConfig, cardIndex));
+    });
+
+    content.append(layout);
+
+    if (slideConfig.footerNotes?.length) {
+      const footnotes = h("div", "weekday-room-grid__footnotes");
+      slideConfig.footerNotes.forEach((note, index) => {
+        const noteClass =
+          index === 0
+            ? "weekday-room-grid__footnote weekday-room-grid__footnote--detail"
+            : "weekday-room-grid__footnote weekday-room-grid__footnote--legal";
+        footnotes.append(h("p", noteClass, note));
+      });
+      content.append(footnotes);
+    }
+
+    return content;
   }
 
   function buildSegmentSlide(slideConfig) {
@@ -408,6 +530,113 @@
     return panel;
   }
 
+  function buildRoomMetaItem(label, value) {
+    const item = h("div", "room-meta-item");
+    item.append(
+      h("span", "room-meta-item__label", label),
+      h("span", "room-meta-item__value", value),
+    );
+    return item;
+  }
+
+  function buildRoomGroupCard(group) {
+    const card = h("article", "panel room-card");
+    card.append(h("div", "panel__glow"));
+
+    const top = h("div", "room-card__top");
+    const heading = h("div", "room-card__heading");
+    heading.append(
+      h("p", "panel__eyebrow", group.label),
+      h("h3", "room-card__title", group.badge),
+    );
+    top.append(heading, buildSlotPill(group.timeWindow));
+    card.append(top);
+
+    const priceList = h("div", "room-card__prices");
+    group.prices.forEach(([duration, price]) => {
+      const row = h("div", "room-card__price-row");
+      row.append(
+        h("span", "room-card__duration", duration),
+        h("span", "room-card__value", `${price}`),
+      );
+      priceList.append(row);
+    });
+    card.append(priceList);
+
+    return card;
+  }
+
+  function buildRoomSpecialCard(group) {
+    const card = h("div", "room-special-card");
+    const copy = h("div", "room-special-card__copy");
+    copy.append(
+      h("p", "panel__eyebrow", group.label),
+      h("h3", "room-special-card__title", group.badge),
+      h("p", "room-special-card__time", group.timeWindow),
+    );
+
+    const price = h("div", "room-special-card__price");
+    price.append(h("span", "room-special-card__value", `${group.price}`));
+
+    card.append(copy, price);
+    return card;
+  }
+
+  function buildWeekdayRoomCard(cardConfig, slideConfig, cardIndex = 0) {
+    const card = h("article", "panel weekday-room-card");
+    const columnOffset = (cardIndex % 3) * 9;
+    const rowOffset = Math.floor(cardIndex / 3) * 5;
+    card.style.setProperty("--card-shift", `${columnOffset + rowOffset}%`);
+    card.append(h("div", "panel__glow"));
+
+    const namePlate = h("div", "weekday-room-card__nameplate");
+    namePlate.append(h("span", "weekday-room-card__name", cardConfig.name));
+    card.append(namePlate);
+
+    const table = h("div", "weekday-room-card__table");
+    const head = h("div", "weekday-room-card__row weekday-room-card__row--head");
+    head.append(
+      h("div", "weekday-room-card__cell weekday-room-card__cell--label weekday-room-card__cell--head-label", "Время действия"),
+      h("div", "weekday-room-card__cell weekday-room-card__cell--head", slideConfig.dayColumnLabel),
+      h("div", "weekday-room-card__cell weekday-room-card__cell--head", slideConfig.eveningColumnLabel),
+    );
+    table.append(head);
+
+    cardConfig.rows.forEach((rowConfig) => {
+      const isMerged = Object.hasOwn(rowConfig, "mergedPrice");
+      const rowClass = isMerged
+        ? "weekday-room-card__row weekday-room-card__row--night"
+        : "weekday-room-card__row";
+      const row = h("div", rowClass);
+      row.append(h("div", "weekday-room-card__cell weekday-room-card__cell--label", rowConfig.label));
+
+      if (isMerged) {
+        const mergedCell = h(
+          "div",
+          "weekday-room-card__cell weekday-room-card__cell--night",
+        );
+        const time = h("span", "weekday-room-card__night-time", rowConfig.mergedTime);
+        const price = h("span", "weekday-room-card__night-value", `${rowConfig.mergedPrice}`);
+        mergedCell.append(time, price);
+        row.append(mergedCell);
+      } else {
+        const eveningValueClass =
+          slideConfig.eveningValueTone === "lavender"
+            ? "weekday-room-card__cell weekday-room-card__cell--value weekday-room-card__cell--value-lavender"
+            : "weekday-room-card__cell weekday-room-card__cell--value";
+        row.append(
+          h("div", "weekday-room-card__cell weekday-room-card__cell--value", `${rowConfig.dayPrice}`),
+          h("div", eveningValueClass, `${rowConfig.eveningPrice}`),
+        );
+      }
+
+      table.append(row);
+    });
+
+    card.append(table);
+    return card;
+  }
+
   function buildPcPrice(value) {
     const cell = h("div", "pc-table__price");
     cell.append(h("span", "pc-table__price-value", `${value}`));
@@ -426,6 +655,16 @@
 
   function buildWatermark() {
     return h("div", "watermark", "STRIKE ARENA  STRIKE ARENA  STRIKE ARENA");
+  }
+
+  function buildWeekdayRoomMotionLayer() {
+    const layer = h("div", "weekday-room-motion");
+    layer.append(
+      h("div", "weekday-room-motion__ambient weekday-room-motion__ambient--green"),
+      h("div", "weekday-room-motion__ambient weekday-room-motion__ambient--purple"),
+      h("div", "weekday-room-motion__veil"),
+    );
+    return layer;
   }
 
   function buildImage(src, alt, className) {
@@ -452,6 +691,17 @@
 
   function clamp(value, min, max) {
     return Math.min(max, Math.max(min, value));
+  }
+
+  function normalizeMotionVariant(value) {
+    switch (value) {
+      case "executive":
+      case "fresh":
+      case "neon":
+        return value;
+      default:
+        return null;
+    }
   }
 
   function segment(value, start, end) {
@@ -490,6 +740,14 @@
     return clamp(1 - (Math.abs(value - center) / radius), 0, 1);
   }
 
+  function cyclicalPhase(progress, phase = 0) {
+    return 0.5 - (0.5 * Math.cos((progress + phase) * Math.PI * 2));
+  }
+
+  function wave(progress, cycles = 1, phase = 0) {
+    return Math.sin(((progress * cycles) + phase) * Math.PI * 2);
+  }
+
   function easeOutCubic(value) {
     return 1 - Math.pow(1 - value, 3);
   }
@@ -498,5 +756,131 @@
     return value < 0.5
       ? 4 * value * value * value
       : 1 - (Math.pow(-2 * value + 2, 3) / 2);
+  }
+
+  function buildWeekdayRoomMotionState(variant, progress) {
+    const loop = clamp(progress, 0, 1);
+    const breathe = cyclicalPhase(loop, 0);
+    const shimmer = cyclicalPhase(loop, 0.14);
+    const cardSweep = cyclicalPhase(loop, 0.34);
+
+    switch (variant) {
+      case "fresh": {
+        const greenDrift = wave(loop, 1.35, 0.12);
+        const purpleDrift = wave(loop, 1.15, 0.42);
+        const energy = cyclicalPhase(loop, 0.08);
+        const fastSweep = cyclicalPhase(loop, 0.22);
+        const trailingSweep = cyclicalPhase(loop, 0.52);
+        return {
+          greenX: 18 + (greenDrift * 4.5),
+          greenY: 24 + (wave(loop, 1.2, 0.08) * 5.5),
+          greenOpacity: 0.2 + (energy * 0.12),
+          greenScale: 1.06 + (energy * 0.06),
+          purpleX: 84 + (purpleDrift * 4),
+          purpleY: 16 + (wave(loop, 1.4, 0.24) * 5),
+          purpleOpacity: 0.18 + (energy * 0.11),
+          purpleScale: 1.04 + (energy * 0.06),
+          veilOpacity: 0.14 + (energy * 0.08),
+          veilShift: 50 + (greenDrift * 12),
+          headerSweepPosition: lerp(-18, 124, fastSweep),
+          headerSweepOpacity: 0.12 + (fastSweep * 0.22),
+          headerGlow: 0.32 + (energy * 0.18),
+          badgeGlow: 0.28 + (energy * 0.18),
+          brandGlow: 0.2 + (energy * 0.14),
+          cardSweepPosition: lerp(-20, 122, trailingSweep),
+          cardSweepOpacity: 0.1 + (trailingSweep * 0.16),
+          cardEdge: 0.28 + (energy * 0.16),
+          cardGlow: 0.24 + (energy * 0.14),
+          nameplateGlow: 0.24 + (energy * 0.18),
+          valueGlow: 0.16 + (energy * 0.08),
+        };
+      }
+      case "neon": {
+        const neonPulse =
+          (pulse(loop, 0.16, 0.12) * 0.55) +
+          (pulse(loop, 0.52, 0.14) * 0.72) +
+          (pulse(loop, 0.86, 0.1) * 0.48);
+        const steady = cyclicalPhase(loop, 0.18);
+        return {
+          greenX: 18 + (wave(loop, 1, 0.1) * 2.8),
+          greenY: 25 + (wave(loop, 1.1, 0.2) * 3.4),
+          greenOpacity: 0.24 + (steady * 0.12) + (neonPulse * 0.08),
+          greenScale: 1.08 + (steady * 0.05),
+          purpleX: 84 + (wave(loop, 0.95, 0.42) * 3.2),
+          purpleY: 16 + (wave(loop, 1.05, 0.16) * 3.4),
+          purpleOpacity: 0.24 + (steady * 0.12) + (neonPulse * 0.09),
+          purpleScale: 1.08 + (steady * 0.06),
+          veilOpacity: 0.2 + (steady * 0.1),
+          veilShift: 50 + (wave(loop, 0.8, 0.14) * 10),
+          headerSweepPosition: lerp(-16, 124, cyclicalPhase(loop, 0.1)),
+          headerSweepOpacity: 0.18 + (neonPulse * 0.18),
+          headerGlow: 0.42 + (steady * 0.22) + (neonPulse * 0.12),
+          badgeGlow: 0.38 + (steady * 0.22) + (neonPulse * 0.14),
+          brandGlow: 0.28 + (steady * 0.14),
+          cardSweepPosition: lerp(-18, 124, cyclicalPhase(loop, 0.3)),
+          cardSweepOpacity: 0.14 + (neonPulse * 0.16),
+          cardEdge: 0.42 + (steady * 0.18) + (neonPulse * 0.18),
+          cardGlow: 0.34 + (steady * 0.14),
+          nameplateGlow: 0.36 + (steady * 0.16) + (neonPulse * 0.14),
+          valueGlow: 0.22 + (steady * 0.08),
+        };
+      }
+      case "executive":
+      default: {
+        return {
+          greenX: 18 + (wave(loop, 0.7, 0.08) * 2.2),
+          greenY: 24 + (wave(loop, 0.7, 0.22) * 2.4),
+          greenOpacity: 0.14 + (breathe * 0.08),
+          greenScale: 1.03 + (breathe * 0.03),
+          purpleX: 84 + (wave(loop, 0.65, 0.32) * 2),
+          purpleY: 16 + (wave(loop, 0.6, 0.14) * 2.2),
+          purpleOpacity: 0.14 + (breathe * 0.07),
+          purpleScale: 1.03 + (breathe * 0.03),
+          veilOpacity: 0.1 + (breathe * 0.05),
+          veilShift: 50 + (wave(loop, 0.55, 0.12) * 6),
+          headerSweepPosition: lerp(-22, 122, shimmer),
+          headerSweepOpacity: shimmer * 0.16,
+          headerGlow: 0.22 + (breathe * 0.12),
+          badgeGlow: 0.2 + (breathe * 0.1),
+          brandGlow: 0.16 + (breathe * 0.08),
+          cardSweepPosition: lerp(-24, 120, cardSweep),
+          cardSweepOpacity: cardSweep * 0.11,
+          cardEdge: 0.2 + (breathe * 0.1),
+          cardGlow: 0.18 + (breathe * 0.08),
+          nameplateGlow: 0.18 + (breathe * 0.08),
+          valueGlow: 0.12 + (breathe * 0.05),
+        };
+      }
+    }
+  }
+
+  function applyWeekdayRoomMotionVariables(scene, motionState) {
+    const styleMap = {
+      "--motion-green-x": `${motionState.greenX}%`,
+      "--motion-green-y": `${motionState.greenY}%`,
+      "--motion-green-opacity": motionState.greenOpacity,
+      "--motion-green-scale": motionState.greenScale,
+      "--motion-purple-x": `${motionState.purpleX}%`,
+      "--motion-purple-y": `${motionState.purpleY}%`,
+      "--motion-purple-opacity": motionState.purpleOpacity,
+      "--motion-purple-scale": motionState.purpleScale,
+      "--motion-veil-opacity": motionState.veilOpacity,
+      "--motion-veil-shift": `${motionState.veilShift}%`,
+      "--motion-header-sweep-position": `${motionState.headerSweepPosition}%`,
+      "--motion-header-sweep-opacity": motionState.headerSweepOpacity,
+      "--motion-header-glow": motionState.headerGlow,
+      "--motion-badge-glow": motionState.badgeGlow,
+      "--motion-brand-glow": motionState.brandGlow,
+      "--motion-card-sweep-position": `${motionState.cardSweepPosition}%`,
+      "--motion-card-sweep-opacity": motionState.cardSweepOpacity,
+      "--motion-card-edge": motionState.cardEdge,
+      "--motion-card-glow": motionState.cardGlow,
+      "--motion-nameplate-glow": motionState.nameplateGlow,
+      "--motion-value-glow": motionState.valueGlow,
+    };
+
+    Object.entries(styleMap).forEach(([name, value]) => {
+      scene.style.setProperty(name, `${value}`);
+    });
   }
 })();

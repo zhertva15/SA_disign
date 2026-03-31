@@ -8,14 +8,20 @@ import { chromium } from "playwright-core";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, "..");
 const outputDir = path.join(rootDir, "output", "slides");
-const chromeExecutable =
-  process.env.CHROME_BIN ||
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const chromeExecutable = resolveChromeExecutable();
 const slides = [
+  "weekday-rooms",
+  "weekend-rooms",
   "weekday-day",
   "weekday-evening",
   "weekend-day",
   "weekend-evening",
+  "bootcamp",
+  "squad",
+  "trio",
+  "duo",
+  "solo",
+  "ps5",
 ];
 
 await rm(outputDir, { recursive: true, force: true });
@@ -162,4 +168,20 @@ function closeServer(serverInstance, timeoutMs) {
     const timer = setTimeout(finish, timeoutMs);
     timer.unref?.();
   });
+}
+
+function resolveChromeExecutable() {
+  if (process.env.CHROME_BIN) {
+    return process.env.CHROME_BIN;
+  }
+
+  if (process.platform === "win32") {
+    return "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+  }
+
+  if (process.platform === "darwin") {
+    return "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  }
+
+  return "/usr/bin/google-chrome";
 }
