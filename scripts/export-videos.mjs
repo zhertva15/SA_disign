@@ -20,14 +20,14 @@ const slidesDir = path.join(rootDir, "output", "slides");
 const videosDir = path.join(rootDir, "output", "videos");
 const buildDir = path.join(rootDir, "output", ".video-build");
 const ffmpegExecutable = process.env.FFMPEG_BIN || "ffmpeg";
-const chromeExecutable =
-  process.env.CHROME_BIN ||
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const chromeExecutable = resolveChromeExecutable();
+const exportMode = process.env.EXPORT_MODE === "motion-only" ? "motion-only" : "all";
 
 const renderConfig = {
   fps: 25,
   holdSeconds: 6,
   transitionSeconds: 5,
+  motionSeconds: 10,
   crf: 18,
   preset: "medium",
   width: 1920,
@@ -45,8 +45,29 @@ const loops = [
   },
 ];
 
+const motionLoops = [
+  {
+    name: "weekday-rooms-executive",
+    slide: "weekday-rooms",
+    variant: "executive",
+  },
+  {
+    name: "weekday-rooms-fresh",
+    slide: "weekday-rooms",
+    variant: "fresh",
+  },
+  {
+    name: "weekday-rooms-neon",
+    slide: "weekday-rooms",
+    variant: "neon",
+  },
+];
+
 const holdFrames = renderConfig.fps * renderConfig.holdSeconds;
 const transitionFrames = renderConfig.fps * renderConfig.transitionSeconds;
+const motionFrames = renderConfig.fps * renderConfig.motionSeconds;
+const activeLoops = exportMode === "motion-only" ? [] : loops;
+const activeMotionLoops = motionLoops;
 
 await assertFfmpegAvailable();
 await assertSlidesAvailable();
@@ -89,21 +110,33 @@ try {
     await window.waitForStrikeArenaAssets?.();
   });
 
-  const transitions = uniqueTransitions(loops);
+  const transitions = uniqueTransitions(activeLoops);
 
   for (const transition of transitions) {
     console.log(`Rendering transition ${transition.from} -> ${transition.to}...`);
     await renderTransitionFrames(page, transition, baseUrl);
   }
 
+  for (const motionLoop of activeMotionLoops) {
+    console.log(`Rendering motion frames for ${motionLoop.name}...`);
+    await renderMotionFrames(page, motionLoop, baseUrl);
+  }
+
   await page.close();
 
-  for (const loop of loops) {
+  for (const loop of activeLoops) {
     console.log(`Assembling ${loop.name}.mp4...`);
     const framesDir = await buildLoopFrames(loop);
     const outputPath = path.join(videosDir, `${loop.name}.mp4`);
     await encodeVideoFromFrames(framesDir, outputPath);
     console.log(`Rendered ${loop.name}.mp4`);
+  }
+
+  for (const motionLoop of activeMotionLoops) {
+    console.log(`Assembling ${motionLoop.name}.mp4...`);
+    const outputPath = path.join(videosDir, `${motionLoop.name}.mp4`);
+    await encodeVideoFromFrames(motionDir(motionLoop.name), outputPath);
+    console.log(`Rendered ${motionLoop.name}.mp4`);
   }
 
   console.log(`Exported videos to ${videosDir}`);
@@ -162,6 +195,39 @@ async function renderTransitionFrames(page, transition, baseUrl) {
       from: transition.from,
       to: transition.to,
       progress,
+    });
+
+    await page.waitForTimeout(16);
+
+    await page.screenshot({
+      path: path.join(outputDir, frameName(frameIndex)),
+      omitBackground: false,
+      timeout: 0,
+    });
+  }
+}
+
+async function renderMotionFrames(page, motionLoop, baseUrl) {
+  const outputDir = motionDir(motionLoop.name);
+  await rm(outputDir, { recursive: true, force: true });
+  await mkdir(outputDir, { recursive: true });
+
+  await page.goto(baseUrl, { waitUntil: "load" });
+  await page.waitForFunction(() => typeof window.renderStrikeArenaScene === "function");
+
+  for (let frameIndex = 0; frameIndex < motionFrames; frameIndex += 1) {
+    const progress = motionFrames === 0 ? 0 : frameIndex / motionFrames;
+
+    await page.evaluate(async (sceneState) => {
+      await window.waitForStrikeArenaData?.();
+      await window.renderStrikeArenaScene(sceneState);
+      await document.fonts.ready;
+      await window.waitForStrikeArenaAssets?.();
+    }, {
+      scene: "slide",
+      slide: motionLoop.slide,
+      motionVariant: motionLoop.variant,
+      motionProgress: progress,
     });
 
     await page.waitForTimeout(16);
@@ -274,6 +340,10 @@ function transitionDir(key) {
   return path.join(buildDir, "transitions", key);
 }
 
+function motionDir(name) {
+  return path.join(buildDir, "motions", name);
+}
+
 function transitionKey(from, to) {
   return `${from}--${to}`;
 }
@@ -289,7 +359,7 @@ async function assertFfmpegAvailable() {
     throw new Error(
       [
         `ffmpeg is required to build videos, but "${ffmpegExecutable}" is not available.`,
-        "Install it with `brew install ffmpeg` or set FFMPEG_BIN to the executable path.",
+        "Install ffmpeg or set FFMPEG_BIN to the executable path.",
       ].join(" "),
       { cause: error },
     );
@@ -297,7 +367,7 @@ async function assertFfmpegAvailable() {
 }
 
 async function assertSlidesAvailable() {
-  const requiredSlides = new Set(loops.flatMap((loop) => loop.slides));
+  const requiredSlides = new Set(activeLoops.flatMap((loop) => loop.slides));
   const missingSlides = [];
 
   for (const slide of requiredSlides) {
@@ -313,6 +383,22 @@ async function assertSlidesAvailable() {
       `Missing source slides: ${missingSlides.join(", ")}. Run \`npm run export:slides\` first.`,
     );
   }
+}
+
+function resolveChromeExecutable() {
+  if (process.env.CHROME_BIN) {
+    return process.env.CHROME_BIN;
+  }
+
+  if (process.platform === "win32") {
+    return "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
+  }
+
+  if (process.platform === "darwin") {
+    return "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+  }
+
+  return "/usr/bin/google-chrome";
 }
 
 function createStaticServer(baseDir) {
