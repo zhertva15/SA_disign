@@ -1,0 +1,68 @@
+{
+  "defaultUrl": "",
+  "galleryTitle": "Yandex Cards • Точные тарифы",
+  "galleryNote": "24 карточки для Яндекс Карт: 6 комнат × 4 группы расписания.",
+  "rooms": [
+    {
+      "roomId": "bootcamp",
+      "kind": "pc",
+      "title": "Bootcamp",
+      "mapsTitle": "Bootcamp",
+      "monogram": "BT",
+      "accentColor": "#ff5b4d",
+      "accentGlow": "rgba(255, 91, 77, 0.42)",
+      "titleSize": 96,
+      "sortOrder": 1
+    },
+    {
+      "roomId": "squad",
+      "kind": "pc",
+      "title": "Squad",
+      "mapsTitle": "Squad",
+      "monogram": "SQ",
+      "accentColor": "#ff7b46",
+      "accentGlow": "rgba(255, 123, 70, 0.42)",
+      "sortOrder": 2
+    },
+    {
+      "roomId": "trio",
+      "kind": "pc",
+      "title": "Trio",
+      "mapsTitle": "Trio",
+      "monogram": "TR",
+      "accentColor": "#ff5f7e",
+      "accentGlow": "rgba(255, 95, 126, 0.4)",
+      "sortOrder": 3
+    },
+    {
+      "roomId": "duo",
+      "kind": "pc",
+      "title": "Duo",
+      "mapsTitle": "Duo",
+      "monogram": "DU",
+      "accentColor": "#ffab4a",
+      "accentGlow": "rgba(255, 171, 74, 0.38)",
+      "sortOrder": 4
+    },
+    {
+      "roomId": "solo",
+      "kind": "pc",
+      "title": "Solo",
+      "mapsTitle": "Solo",
+      "monogram": "SO",
+      "accentColor": "#d3b06c",
+      "accentGlow": "rgba(211, 176, 108, 0.38)",
+      "sortOrder": 5
+    },
+    {
+      "roomId": "ps5",
+      "kind": "console",
+      "title": "PS5",
+      "mapsTitle": "PS5",
+      "monogram": "PS",
+      "accentColor": "#7a63ff",
+      "accentGlow": "rgba(122, 99, 255, 0.42)",
+      "sortOrder": 6
+    }
+  ]
+}

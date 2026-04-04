@@ -38,12 +38,15 @@
 - Актуальные тарифные данные вынесены в `data/tariffs.csv`.
 - Локальные исходники макета лежат в `src/`.
 - Экспортированные ТВ-экраны лежат в `output/slides/`.
+- Экспортированные карточки Яндекс Карт лежат в `output/yacards/`.
 - Финальные loop-видео лежат в `output/videos/`.
 
 ## Актуальный статус
 
 - В проекте есть 4 статичных тарифа: `weekday-day`, `weekday-evening`, `weekend-day`, `weekend-evening`.
 - Source of truth по ценам теперь не `src/tariffs.js`, а `data/tariffs.csv`.
+- Поверх TV-потока добавлен отдельный формат `Yandex Cards` для ручной загрузки товаров в Яндекс Карты.
+- Для `Yandex Cards` room-level metadata лежат в `data/yacards.json`, а финальные карточки собираются как `6 комнат × 4 группы` и по-прежнему вычисляют цены из `data/tariffs.csv`.
 - Поверх статичных тарифов реализован фирменный transition `Ion Strike v2`.
 - Текущая видеосхема: `6s slide -> 5s transition -> 6s slide -> 5s transition -> 6s slide`.
 - Для перехода используется browser-render pipeline через `Playwright`, а итоговые ролики кодируются через `ffmpeg`.
@@ -56,13 +59,19 @@
 ## Где что менять в проекте
 
 - Цены: `data/tariffs.csv`
+- Room-level metadata карточек Яндекс Карт: `data/yacards.json`
 - Маппинг CSV в slide-конфиг: `src/tariffs.js`
 - Композиция и сборка слайда: `src/app.js`
 - Визуальная система и layout: `src/styles.css`
 - Точка входа: `src/index.html`
+- Точка входа карточек Яндекс Карт: `src/yacards.html`
+- Генератор карточек Яндекс Карт по группам `weekday/weekend × day/evening`: `src/yacards.js`
+- Визуальная система `thumbnail-first luxury` карточек Яндекс Карт: `src/yacards.css`
 - Экспорт PNG: `scripts/export-slides.mjs`
+- Экспорт карточек Яндекс Карт: `scripts/export-yacards.mjs`
 - Экспорт видео: `scripts/export-videos.mjs`
 - Готовые PNG: `output/slides/`
+- Готовые карточки Яндекс Карт (`24 PNG`) и manifest: `output/yacards/`
 - Готовые MP4: `output/videos/`
 
 ## Базовые команды
@@ -76,6 +85,12 @@ npm run export:all
 
 ```bash
 npm run export:slides
+```
+
+Если нужны карточки Яндекс Карт:
+
+```bash
+npm run export:yacards
 ```
 
 Если PNG уже готовы и нужно только видео:

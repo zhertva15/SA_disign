@@ -5,6 +5,7 @@
   "scripts": {
     "export": "npm run export:slides",
     "export:slides": "node scripts/export-slides.mjs",
+    "export:yacards": "node scripts/export-yacards.mjs",
     "export:videos": "node scripts/export-videos.mjs",
     "export:all": "npm run export:slides && npm run export:videos"
   },
