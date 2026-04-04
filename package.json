@@ -6,7 +6,9 @@
     "export": "npm run export:slides",
     "export:slides": "node scripts/export-slides.mjs",
     "export:videos": "node scripts/export-videos.mjs",
-    "export:all": "npm run export:slides && npm run export:videos"
+    "export:all": "npm run export:slides && npm run export:videos",
+    "prepare:tv-usb": "node scripts/prepare-tv-usb.mjs",
+    "prepare:tv-usb:rooms": "node scripts/prepare-tv-usb-rooms.mjs"
   },
   "dependencies": {
     "playwright-core": "^1.54.2"

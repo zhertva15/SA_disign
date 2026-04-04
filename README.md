@@ -35,6 +35,12 @@ npm run export:slides
 npm run export:videos
 ```
 
+Если нужно собрать готовый пакет для флешки под ТВ:
+
+```bash
+npm run prepare:tv-usb
+```
+
 `export:videos` собирает цикл по схеме `6s slide -> 5s Ion Strike -> 6s slide -> 5s Ion Strike -> 6s slide`.
 
 В `Ion Strike v2` вход в transition больше не уходит в чёрный: исходный прайс остаётся в кадре, постепенно заряжается и растворяется через burn/fracture, а в хвосте раскрытия по следующему прайсу проходит мягкий `glass sweep`.
@@ -44,6 +50,12 @@ npm run export:videos
 ```bash
 brew install ffmpeg
 ```
+
+## TV Playback
+
+- Готовый workflow для ТВ описан в [`docs/tv-playback.md`](/C:/Users/ALWAEZ/Documents/projects/misha/SA_disign/docs/tv-playback.md).
+- `npm run prepare:tv-usb` собирает папку `output/tv-usb/` с роликами и текстовыми инструкциями для флешки.
+- Базовый операционный режим: бесконечный loop на самом ТВ и ручное переключение `weekday/weekend`.
 
 ## Ручной просмотр
 

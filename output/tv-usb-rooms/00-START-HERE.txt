@@ -1,0 +1,25 @@
+Пакет для ТВ с room-видео
+
+Собрано: 2026-03-31T13:08:10.495Z
+Папка назначения: C:\Users\ALWAEZ\Documents\projects\misha\SA_disign\output\tv-usb-rooms
+
+Что внутри:
+- weekday-rooms-neon.mp4
+- weekend-rooms-neon.mp4
+- 01-TV-CHECKLIST.txt
+- 02-WEEKLY-SWITCH.txt
+
+Как использовать:
+1. Скопируй эти файлы на флешку в формате exFAT или FAT32.
+2. Вставь флешку в телевизор.
+3. Открой встроенный медиаплеер и запусти weekday-rooms-neon.mp4 или weekend-rooms-neon.mp4.
+4. Включи Repeat / Loop / Повтор.
+5. Отключи Eco mode, Sleep timer, заставки и энергосбережение, если такие пункты есть.
+
+Важно:
+- Это два отдельных ролика: будни и выходные.
+- Переключение между weekday и weekend делается вручную.
+- Если ТВ плохо держит loop целый день, лучше перейти на внешний HDMI-плеер.
+
+Прямая сборка сразу на флешку:
+"C:\Program Files\nodejs\node.exe" scripts/prepare-tv-usb-rooms.mjs E:\

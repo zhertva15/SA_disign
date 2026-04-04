@@ -27,7 +27,7 @@ const renderConfig = {
   fps: 25,
   holdSeconds: 6,
   transitionSeconds: 5,
-  motionSeconds: 10,
+  motionSeconds: 20,
   crf: 18,
   preset: "medium",
   width: 1920,
@@ -47,18 +47,13 @@ const loops = [
 
 const motionLoops = [
   {
-    name: "weekday-rooms-executive",
-    slide: "weekday-rooms",
-    variant: "executive",
-  },
-  {
-    name: "weekday-rooms-fresh",
-    slide: "weekday-rooms",
-    variant: "fresh",
-  },
-  {
     name: "weekday-rooms-neon",
     slide: "weekday-rooms",
+    variant: "neon",
+  },
+  {
+    name: "weekend-rooms-neon",
+    slide: "weekend-rooms",
     variant: "neon",
   },
 ];
@@ -73,7 +68,9 @@ await assertFfmpegAvailable();
 await assertSlidesAvailable();
 await access(chromeExecutable);
 
-await rm(videosDir, { recursive: true, force: true });
+if (exportMode !== "motion-only") {
+  await rm(videosDir, { recursive: true, force: true });
+}
 await rm(buildDir, { recursive: true, force: true });
 await mkdir(videosDir, { recursive: true });
 await mkdir(buildDir, { recursive: true });
@@ -367,7 +364,10 @@ async function assertFfmpegAvailable() {
 }
 
 async function assertSlidesAvailable() {
-  const requiredSlides = new Set(activeLoops.flatMap((loop) => loop.slides));
+  const requiredSlides = new Set([
+    ...activeLoops.flatMap((loop) => loop.slides),
+    ...activeMotionLoops.map((loop) => loop.slide),
+  ]);
   const missingSlides = [];
 
   for (const slide of requiredSlides) {

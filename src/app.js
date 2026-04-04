@@ -136,10 +136,20 @@
   function buildSlideScene(metaConfig, slideConfig, sceneState = {}) {
     const sceneClasses = ["scene", "scene--segment"];
     const isWeekdayRoomGrid = slideConfig.kind === "weekday-room-grid";
+    const isShop = slideConfig.kind === "shop";
+    const isShopWorkspace = slideConfig.kind === "shop-workspace";
     const motionVariant = isWeekdayRoomGrid ? normalizeMotionVariant(sceneState.motionVariant) : null;
 
     if (isWeekdayRoomGrid) {
       sceneClasses.push("scene--weekday-room-grid");
+    }
+
+    if (isShop) {
+      sceneClasses.push("scene--shop");
+    }
+
+    if (isShopWorkspace) {
+      sceneClasses.push("scene--shop-workspace");
     }
 
     if (motionVariant) {
@@ -151,6 +161,10 @@
 
     if (slideConfig.kind === "weekday-room-grid") {
       content = buildWeekdayRoomGrid(slideConfig);
+    } else if (slideConfig.kind === "shop-workspace") {
+      content = buildShopWorkspace(slideConfig, metaConfig);
+    } else if (slideConfig.kind === "shop") {
+      content = buildShopSlide(slideConfig);
     } else if (slideConfig.kind === "room") {
       content = buildRoomSlide(slideConfig);
     } else {
@@ -469,6 +483,90 @@
     return content;
   }
 
+  function buildShopSlide(slideConfig) {
+    const content = h("section", "content content--shop");
+    const intro = h("div", "shop-intro");
+    intro.append(
+      h("p", "shop-intro__label", "Shop system"),
+      h("p", "shop-intro__copy", slideConfig.summary),
+    );
+
+    const layout = h("div", "shop-layout");
+    layout.append(buildShopHero(slideConfig.hero), buildShopCardGrid(slideConfig.cards));
+    content.append(intro, layout);
+
+    if (slideConfig.notes?.length) {
+      const noteList = h("div", "shop-notes");
+      slideConfig.notes.forEach((note) => {
+        noteList.append(h("p", "shop-notes__item", note));
+      });
+      content.append(noteList);
+    }
+
+    return content;
+  }
+
+  function buildShopWorkspace(slideConfig, metaConfig) {
+    const content = h("section", "content content--shop-workspace");
+    const intro = h("div", "shop-workspace-intro");
+    intro.append(
+      h("p", "shop-workspace-intro__label", "Workspace setup"),
+      h("p", "shop-workspace-intro__copy", slideConfig.summary),
+    );
+
+    const layout = h("div", "shop-workspace-layout");
+    const board = h("div", "shop-workspace-board");
+    board.style.width = `${slideConfig.workspace.width}px`;
+    board.style.height = `${slideConfig.workspace.height}px`;
+
+    const boardCorners = h("div", "shop-workspace-board__corners");
+    const boardGlow = h("div", "shop-workspace-board__glow");
+    const boardGrid = h("div", "shop-workspace-board__grid");
+    const template = buildShopWorkspaceTemplate(metaConfig, slideConfig.workspace);
+
+    board.append(boardCorners, boardGlow, boardGrid, template);
+    layout.append(board);
+    content.append(intro, layout);
+    return content;
+  }
+
+  function buildShopWorkspaceTemplate(metaConfig, workspaceConfig = {}) {
+    const placeholders = workspaceConfig.placeholders || {};
+    const product = workspaceConfig.product || null;
+    const template = h("div", "shop-workspace-template");
+
+    const logoSlot = h("section", "shop-slot shop-slot--logo");
+    const logoWrap = h("div", "shop-slot__logo-wrap");
+    logoWrap.append(buildImage(metaConfig.logo, metaConfig.brandLabel, "shop-slot__logo"));
+    logoSlot.append(logoWrap);
+
+    const photoSlot = h("section", "shop-slot shop-slot--photo");
+    if (product?.image) {
+      photoSlot.append(
+        buildImage(
+          product.image,
+          product.imageAlt || product.title || placeholders.photo || "Фото",
+          "shop-slot__product-image",
+        ),
+      );
+    } else {
+      photoSlot.append(h("div", "shop-slot__placeholder", placeholders.photo || "Фото"));
+    }
+
+    const titleSlot = h("section", "shop-slot shop-slot--title");
+    titleSlot.append(
+      h("div", "shop-slot__placeholder", product?.title || placeholders.title || "Название"),
+    );
+
+    const priceSlot = h("section", "shop-slot shop-slot--price");
+    priceSlot.append(
+      h("div", "shop-slot__placeholder", product?.price || placeholders.price || "Цена"),
+    );
+
+    template.append(logoSlot, photoSlot, titleSlot, priceSlot);
+    return template;
+  }
+
   function buildSegmentSlide(slideConfig) {
     const content = h("section", "content content--segment");
     const layout = h("div", "segment-layout");
@@ -653,6 +751,65 @@
     return h("div", "slot-pill", text);
   }
 
+  function buildShopHero(heroConfig) {
+    const accent = heroConfig.accent || "green";
+    const hero = h("article", `panel shop-hero shop-hero--${accent}`);
+    hero.append(h("div", "panel__glow"));
+
+    const top = h("div", "shop-hero__top");
+    const copy = h("div", "shop-hero__copy");
+    copy.append(
+      h("p", "panel__eyebrow", heroConfig.label),
+      h("h2", "shop-hero__title", heroConfig.title),
+      h("p", "shop-hero__text", heroConfig.copy),
+    );
+
+    const price = h("div", "shop-hero__price");
+    price.append(
+      h("span", "shop-hero__price-label", heroConfig.priceLabel),
+      h("span", "shop-hero__price-value", `${heroConfig.price}`),
+    );
+
+    top.append(copy, price);
+    hero.append(top);
+
+    const meta = h("div", "shop-hero__meta");
+    heroConfig.meta.forEach((item) => {
+      meta.append(h("div", "shop-hero__meta-item", item));
+    });
+    hero.append(meta);
+
+    return hero;
+  }
+
+  function buildShopCardGrid(cards) {
+    const grid = h("div", "shop-card-grid");
+    cards.forEach((cardConfig) => {
+      const accent = cardConfig.accent || "green";
+      const card = h("article", `panel shop-card shop-card--${accent}`);
+      card.append(h("div", "panel__glow"));
+
+      const badge = h("div", "shop-card__badge", cardConfig.badge);
+      const copy = h("div", "shop-card__copy");
+      copy.append(
+        h("p", "panel__eyebrow", cardConfig.label),
+        h("h3", "shop-card__title", cardConfig.title),
+        h("p", "shop-card__text", cardConfig.copy),
+      );
+
+      const footer = h("div", "shop-card__footer");
+      footer.append(
+        h("span", "shop-card__price-label", "from"),
+        h("span", "shop-card__price", `${cardConfig.price}`),
+      );
+
+      card.append(badge, copy, footer);
+      grid.append(card);
+    });
+
+    return grid;
+  }
+
   function buildWatermark() {
     return h("div", "watermark", "STRIKE ARENA  STRIKE ARENA  STRIKE ARENA");
   }
@@ -797,32 +954,34 @@
       }
       case "neon": {
         const neonPulse =
-          (pulse(loop, 0.16, 0.12) * 0.55) +
-          (pulse(loop, 0.52, 0.14) * 0.72) +
-          (pulse(loop, 0.86, 0.1) * 0.48);
-        const steady = cyclicalPhase(loop, 0.18);
+          (pulse(loop, 0.18, 0.11) * 0.34) +
+          (pulse(loop, 0.54, 0.13) * 0.44) +
+          (pulse(loop, 0.84, 0.09) * 0.28);
+        const steady = cyclicalPhase(loop, 0.2);
+        const headerSweep = cyclicalPhase(loop, 0.12);
+        const cardSweepPhase = cyclicalPhase(loop, 0.34);
         return {
-          greenX: 18 + (wave(loop, 1, 0.1) * 2.8),
-          greenY: 25 + (wave(loop, 1.1, 0.2) * 3.4),
-          greenOpacity: 0.24 + (steady * 0.12) + (neonPulse * 0.08),
-          greenScale: 1.08 + (steady * 0.05),
-          purpleX: 84 + (wave(loop, 0.95, 0.42) * 3.2),
-          purpleY: 16 + (wave(loop, 1.05, 0.16) * 3.4),
-          purpleOpacity: 0.24 + (steady * 0.12) + (neonPulse * 0.09),
-          purpleScale: 1.08 + (steady * 0.06),
-          veilOpacity: 0.2 + (steady * 0.1),
-          veilShift: 50 + (wave(loop, 0.8, 0.14) * 10),
-          headerSweepPosition: lerp(-16, 124, cyclicalPhase(loop, 0.1)),
-          headerSweepOpacity: 0.18 + (neonPulse * 0.18),
-          headerGlow: 0.42 + (steady * 0.22) + (neonPulse * 0.12),
-          badgeGlow: 0.38 + (steady * 0.22) + (neonPulse * 0.14),
-          brandGlow: 0.28 + (steady * 0.14),
-          cardSweepPosition: lerp(-18, 124, cyclicalPhase(loop, 0.3)),
-          cardSweepOpacity: 0.14 + (neonPulse * 0.16),
-          cardEdge: 0.42 + (steady * 0.18) + (neonPulse * 0.18),
-          cardGlow: 0.34 + (steady * 0.14),
-          nameplateGlow: 0.36 + (steady * 0.16) + (neonPulse * 0.14),
-          valueGlow: 0.22 + (steady * 0.08),
+          greenX: 18 + (wave(loop, 0.82, 0.1) * 2.4),
+          greenY: 24.8 + (wave(loop, 0.9, 0.2) * 2.9),
+          greenOpacity: 0.21 + (steady * 0.09) + (neonPulse * 0.06),
+          greenScale: 1.06 + (steady * 0.045),
+          purpleX: 84 + (wave(loop, 0.76, 0.42) * 2.8),
+          purpleY: 16.2 + (wave(loop, 0.84, 0.16) * 3),
+          purpleOpacity: 0.2 + (steady * 0.09) + (neonPulse * 0.07),
+          purpleScale: 1.06 + (steady * 0.05),
+          veilOpacity: 0.16 + (steady * 0.08),
+          veilShift: 50 + (wave(loop, 0.66, 0.14) * 8),
+          headerSweepPosition: lerp(-14, 120, headerSweep),
+          headerSweepOpacity: 0.1 + (headerSweep * 0.05) + (neonPulse * 0.14),
+          headerGlow: 0.4 + (steady * 0.21) + (neonPulse * 0.1),
+          badgeGlow: 0.38 + (steady * 0.21) + (neonPulse * 0.13),
+          brandGlow: 0.29 + (steady * 0.16),
+          cardSweepPosition: lerp(-14, 120, cardSweepPhase),
+          cardSweepOpacity: 0.1 + (neonPulse * 0.11),
+          cardEdge: 0.33 + (steady * 0.14) + (neonPulse * 0.12),
+          cardGlow: 0.35 + (steady * 0.16),
+          nameplateGlow: 0.35 + (steady * 0.18) + (neonPulse * 0.13),
+          valueGlow: 0.2 + (steady * 0.08),
         };
       }
       case "executive":

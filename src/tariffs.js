@@ -177,6 +177,86 @@
 
   const WEEKDAY_ROOM_GRID_ORDER = ["Bootcamp", "Trio", "Solo", "Squad", "Duo", "PS5"];
 
+  const SHOP_SLIDES = {
+    "shop-collection": {
+      frame: "SHOP / 01",
+      badge: "Shop",
+      slotLabel: "Card system",
+      slotTime: "Style inherited from current project",
+      headerEyebrow: "Shop cards",
+      headerTitle: "New format",
+      summary:
+        "A starter board for product cards that keeps the current Strike Arena fonts, palette, glow, and panel language.",
+      hero: {
+        label: "Featured drop",
+        title: "Starter Box",
+        copy:
+          "A compact welcome kit for new guests: club card, sticker pack, drink token, and a small bonus for the next visit.",
+        priceLabel: "from",
+        price: "1490",
+        accent: "green",
+        meta: ["Welcome merch", "Gift-ready set", "Fast to scan from distance"],
+      },
+      cards: [
+        {
+          label: "Merch",
+          title: "Neon Hoodie",
+          copy: "Oversized fit with a bold back print and clean front mark.",
+          badge: "Top seller",
+          price: "3590",
+          accent: "purple",
+        },
+        {
+          label: "Accessories",
+          title: "Sticker Pack",
+          copy: "A bright mini-set for packaging, laptops, and club merch walls.",
+          badge: "Impulse buy",
+          price: "390",
+          accent: "green",
+        },
+        {
+          label: "Gift card",
+          title: "Play Credit",
+          copy: "A simple gift format that can sit near the cashier or in stories.",
+          badge: "Easy gift",
+          price: "1000",
+          accent: "purple",
+        },
+        {
+          label: "Bundle",
+          title: "Weekend Combo",
+          copy: "Game time, drink, and snack packed into one clear offer card.",
+          badge: "Weekend pick",
+          price: "2190",
+          accent: "green",
+        },
+      ],
+      notes: [
+        "This slide is a visual starter for Shop and can be adapted to any future card content.",
+        "Next we can rebuild this structure around your real products, categories, and copy.",
+      ],
+    },
+    "shop-workspace": {
+      frame: "SHOP / 02",
+      badge: "Workspace",
+      slotLabel: "400 x 400 px",
+      slotTime: "Skeleton prep",
+      headerEyebrow: "Shop cards",
+      headerTitle: "Workspace",
+      summary:
+        "A clean 400 by 400 starter area with the same atmosphere as the current price tag screens.",
+      workspace: {
+        width: 400,
+        height: 400,
+        placeholders: {
+          photo: "Фото",
+          title: "Название",
+          price: "Цена",
+        },
+      },
+    },
+  };
+
   window.strikeArenaSlidesReadyState = "loading";
   window.strikeArenaSlidesReady = loadStrikeArenaSlides()
     .then((config) => {
@@ -211,7 +291,44 @@
         ...Object.entries(ROOM_DEFINITIONS).map(([slideId, definition]) => {
           return [slideId, buildRoomSlide(definition, rows)];
         }),
+        ...Object.entries(SHOP_SLIDES).map(([slideId, definition]) => {
+          if (slideId === "shop-workspace") {
+            return [slideId, buildShopWorkspaceSlide(definition)];
+          }
+
+          return [slideId, buildShopSlide(definition)];
+        }),
       ]),
+    };
+  }
+
+  function buildShopSlide(definition) {
+    return {
+      kind: "shop",
+      frame: definition.frame,
+      badge: definition.badge,
+      slotLabel: definition.slotLabel,
+      slotTime: definition.slotTime,
+      summary: definition.summary,
+      headerEyebrow: definition.headerEyebrow,
+      headerTitle: definition.headerTitle,
+      hero: definition.hero,
+      cards: definition.cards,
+      notes: definition.notes,
+    };
+  }
+
+  function buildShopWorkspaceSlide(definition) {
+    return {
+      kind: "shop-workspace",
+      frame: definition.frame,
+      badge: definition.badge,
+      slotLabel: definition.slotLabel,
+      slotTime: definition.slotTime,
+      summary: definition.summary,
+      headerEyebrow: definition.headerEyebrow,
+      headerTitle: definition.headerTitle,
+      workspace: definition.workspace,
     };
   }
 

@@ -1,0 +1,66 @@
+[
+  {
+    "title": "Red Bull 0.25 ml",
+    "displayTitle": "RED BULL\n0.25 ML",
+    "price": "250 RUB",
+    "sourceImage": "C:\\Users\\ALWAEZ\\shop\\red bull 0.25ml.png",
+    "cutoutFile": "red-bull-0.25ml-cutout.png",
+    "outputFile": "red bull 0.25ml card.png"
+  },
+  {
+    "title": "Red Bull 0.35 ml",
+    "displayTitle": "RED BULL\n0.35 ML",
+    "price": "300 RUB",
+    "sourceImage": "C:\\Users\\ALWAEZ\\shop\\red bull 0.35 ml.png",
+    "cutoutFile": "red-bull-0.35ml-cutout.png",
+    "outputFile": "red bull 0.35 ml card.png"
+  },
+  {
+    "title": "Lit Energy Zero",
+    "displayTitle": "LIT ENERGY\nZERO",
+    "price": "250 RUB",
+    "sourceImage": "C:\\Users\\ALWAEZ\\shop\\lit energy zero.png",
+    "cutoutFile": "lit-energy-zero-cutout.png",
+    "outputFile": "lit energy zero card.png"
+  },
+  {
+    "title": "Lit Energy Cola",
+    "displayTitle": "LIT ENERGY\nCOLA",
+    "price": "250 RUB",
+    "sourceImage": "C:\\Users\\ALWAEZ\\shop\\lit energy cola.png",
+    "cutoutFile": "lit-energy-cola-cutout.png",
+    "outputFile": "lit energy cola card.png"
+  },
+  {
+    "title": "Lit Energy Berry Coconut",
+    "displayTitle": "LIT ENERGY\nBERRY\nCOCONUT",
+    "price": "250 RUB",
+    "sourceImage": "C:\\Users\\ALWAEZ\\shop\\lit energy berry coconut.png",
+    "cutoutFile": "lit-energy-berry-coconut-cutout.png",
+    "outputFile": "lit energy berry coconut card.png"
+  },
+  {
+    "title": "Burn Tropic Mix",
+    "displayTitle": "BURN\nTROPIC MIX",
+    "price": "250 RUB",
+    "sourceImage": "C:\\Users\\ALWAEZ\\shop\\burn tropic mix.png",
+    "cutoutFile": "burn-tropic-mix-cutout.png",
+    "outputFile": "burn tropic mix card.png"
+  },
+  {
+    "title": "Burn Original",
+    "displayTitle": "BURN\nORIGINAL",
+    "price": "250 RUB",
+    "sourceImage": "C:\\Users\\ALWAEZ\\shop\\burn original.png",
+    "cutoutFile": "burn-original-cutout.png",
+    "outputFile": "burn original card.png"
+  },
+  {
+    "title": "Burn Mango",
+    "displayTitle": "BURN\nMANGO",
+    "price": "250 RUB",
+    "sourceImage": "C:\\Users\\ALWAEZ\\shop\\burn mango.png",
+    "cutoutFile": "burn-mango-cutout.png",
+    "outputFile": "burn mango card.png"
+  }
+]
