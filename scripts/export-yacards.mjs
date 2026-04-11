@@ -82,7 +82,7 @@ try {
   await page.evaluate(async () => {
     await window.waitForStrikeArenaYaCardsData?.();
     await document.fonts.ready;
-    await window.renderStrikeArenaYaCardsScene({ cardId: "weekday-day-bootcamp" });
+    await window.renderStrikeArenaYaCardsScene({ cardId: "weekday-bootcamp" });
     await window.waitForStrikeArenaYaCardsAssets?.();
   });
 
@@ -100,6 +100,7 @@ try {
     await page.screenshot({
       path: path.join(outputDir, `${row.card_id}.png`),
       omitBackground: false,
+      timeout: 0,
     });
     console.log(`Rendered ${row.card_id}`);
   }

@@ -5,61 +5,37 @@
 
   const GROUP_DEFINITIONS = [
     {
-      id: "weekday-day",
+      id: "weekday",
       scheduleId: "weekday",
-      slotType: "day",
-      nightSlotType: "night",
-      category: "Будни / День",
-      badgePrimary: "ДЕНЬ",
-      badgeSecondary: "БУДНИ",
-      themeColor: "#79d8ff",
-      themeGlow: "rgba(121, 216, 255, 0.22)",
+      category: "Будни",
+      badge: "БУДНИ",
+      themeColor: "#7aa8ff",
+      themeGlow: "rgba(122, 168, 255, 0.26)",
     },
     {
-      id: "weekday-evening",
-      scheduleId: "weekday",
-      slotType: "evening",
-      nightSlotType: "night",
-      category: "Будни / Вечер",
-      badgePrimary: "ВЕЧЕР",
-      badgeSecondary: "БУДНИ",
-      themeColor: "#8369ff",
-      themeGlow: "rgba(131, 105, 255, 0.24)",
-    },
-    {
-      id: "weekend-day",
+      id: "weekend",
       scheduleId: "weekend",
-      slotType: "day",
-      nightSlotType: "night",
-      category: "Выходные / День",
-      badgePrimary: "ДЕНЬ",
-      badgeSecondary: "ВЫХОДНЫЕ",
-      themeColor: "#ffd36d",
-      themeGlow: "rgba(255, 211, 109, 0.24)",
-    },
-    {
-      id: "weekend-evening",
-      scheduleId: "weekend",
-      slotType: "evening",
-      nightSlotType: "night",
-      category: "Выходные / Вечер",
-      badgePrimary: "ВЕЧЕР",
-      badgeSecondary: "ВЫХОДНЫЕ",
-      themeColor: "#ff6fc7",
-      themeGlow: "rgba(255, 111, 199, 0.24)",
+      category: "Выходные",
+      badge: "ВЫХОДНЫЕ",
+      themeColor: "#ffd26d",
+      themeGlow: "rgba(255, 210, 109, 0.26)",
     },
   ];
 
-  const TARIFF_TILES = [
+  const COLUMN_DEFINITIONS = [
+    { key: "day", label: "08:00–17:00", slotType: "day" },
+    { key: "evening", label: "17:00–08:00", slotType: "evening" },
+  ];
+
+  const DURATION_ROWS = [
     { key: "1h", label: "1 ЧАС", durationHours: "1" },
     { key: "3h", label: "3 ЧАСА", durationHours: "3" },
     { key: "5h", label: "5 ЧАСОВ", durationHours: "5" },
-    { key: "night", label: "НОЧЬ", durationHours: "" },
   ];
 
   const STATIC_META = {
     brandLabel: "Strike Arena",
-    gallerySubtitle: "Yandex Cards",
+    gallerySubtitle: "Yandex Cards v2",
     logo: "../assets/brand/images/strike-arena-logo-horizontal-monochrome.png",
   };
 
@@ -209,9 +185,10 @@
     return {
       meta: {
         ...STATIC_META,
-        galleryTitle: metadata.galleryTitle || "Yandex Cards • Точные тарифы",
+        galleryTitle: metadata.galleryTitle || "Yandex Cards • v2",
         galleryNote:
-          metadata.galleryNote || "24 карточки для Яндекс Карт: 6 комнат × 4 группы расписания.",
+          metadata.galleryNote ||
+          "12 карточек для Яндекс Карт: 6 комнат × 2 группы с дневными, вечерними и ночными тарифами.",
         defaultUrl: metadata.defaultUrl || "",
       },
       rooms,
@@ -237,44 +214,54 @@
       accentColor: String(room.accentColor || fallbackAccent(index)).trim(),
       accentGlow: String(room.accentGlow || fallbackGlow(index)).trim(),
       sortOrder: room.sortOrder || index + 1,
-      titleSize: Number.isFinite(Number(room.titleSize))
-        ? Number(room.titleSize)
-        : estimateTitleSize(title),
+      titleSize:
+        Number.isFinite(Number(room.titleSize)) && Number(room.titleSize) > 0
+          ? Number(room.titleSize)
+          : estimateTitleSize(title),
       url: typeof room.url === "string" ? room.url : "",
     };
   }
 
   function buildCardConfig(room, groupDefinition, rows, defaultUrl) {
     const platform = room.kind === "console" ? "ps" : "pc";
-    const baseRowFilter = (row) => row.platform === platform && row.item === room.title;
-    const groupRowFilter = (row) =>
-      baseRowFilter(row) &&
-      row.scheduleId === groupDefinition.scheduleId &&
-      row.slotType === groupDefinition.slotType;
-    const nightRowFilter = (row) =>
-      baseRowFilter(row) &&
-      row.scheduleId === groupDefinition.scheduleId &&
-      row.slotType === groupDefinition.nightSlotType;
+    const isRoomRow = (row) => row.platform === platform && row.item === room.title;
+    const isGroupRow = (row, slotType) =>
+      isRoomRow(row) && row.scheduleId === groupDefinition.scheduleId && row.slotType === slotType;
 
-    const packageTiles = TARIFF_TILES.map((tile) => {
-      const row =
-        tile.key === "night"
-          ? rows.find(nightRowFilter)
-          : rows.find((candidate) => {
-              return groupRowFilter(candidate) && candidate.durationHours === tile.durationHours;
-            });
+    const durationRows = DURATION_ROWS.map((durationDefinition) => {
+      const values = COLUMN_DEFINITIONS.map((columnDefinition) => {
+        const row = rows.find((candidate) => {
+          return (
+            isGroupRow(candidate, columnDefinition.slotType) &&
+            candidate.durationHours === durationDefinition.durationHours
+          );
+        });
 
-      if (!row) {
-        throw new Error(`Missing tariff row for ${groupDefinition.id}/${room.roomId}/${tile.key}.`);
-      }
+        if (!row) {
+          throw new Error(
+            `Missing tariff row for ${groupDefinition.id}/${room.roomId}/${durationDefinition.key}/${columnDefinition.key}.`,
+          );
+        }
+
+        return {
+          columnKey: columnDefinition.key,
+          value: row.price,
+          valueLabel: formatPrice(row.price),
+        };
+      });
 
       return {
-        key: tile.key,
-        label: tile.label,
-        value: row.price,
-        valueLabel: formatPrice(row.price),
+        key: durationDefinition.key,
+        label: durationDefinition.label,
+        values,
       };
     });
+
+    const nightRow = rows.find((candidate) => isGroupRow(candidate, "night"));
+
+    if (!nightRow) {
+      throw new Error(`Missing tariff row for ${groupDefinition.id}/${room.roomId}/night.`);
+    }
 
     return {
       cardId: `${groupDefinition.id}-${room.roomId}`,
@@ -282,18 +269,23 @@
       kind: room.kind,
       title: room.title,
       name: room.name,
-      monogram: room.monogram,
       category: groupDefinition.category,
-      badgePrimary: groupDefinition.badgePrimary,
-      badgeSecondary: groupDefinition.badgeSecondary,
+      badge: groupDefinition.badge,
       accentColor: room.accentColor,
       accentGlow: room.accentGlow,
       themeColor: groupDefinition.themeColor,
       themeGlow: groupDefinition.themeGlow,
       titleSize: room.titleSize,
-      listPrice: packageTiles[0].value,
-      tariffs: packageTiles,
-      manifestDescription: `${room.name} • ${groupDefinition.category} • 1/3/5 часов и ночь`,
+      monogram: room.monogram,
+      columns: COLUMN_DEFINITIONS,
+      rows: durationRows,
+      night: {
+        label: "НОЧЬ",
+        value: nightRow.price,
+        valueLabel: formatPrice(nightRow.price),
+      },
+      listPrice: durationRows[0].values[0].value,
+      manifestDescription: `${room.name} • ${groupDefinition.category} • 08:00–17:00 / 17:00–08:00 / ночь`,
       url: room.url || defaultUrl,
     };
   }
@@ -348,7 +340,7 @@
     const meta = h("div", "ya-gallery__meta");
     meta.append(
       h("p", "ya-gallery__name", card.name),
-      h("p", "ya-gallery__caption", `${card.category} • 1 час ${card.tariffs[0].valueLabel}`),
+      h("p", "ya-gallery__caption", `${card.category} • 1 час ${card.listPrice} ₽`),
     );
 
     item.append(meta);
@@ -368,44 +360,47 @@
 
     const stage = h("div", "ya-card__stage");
     const mesh = h("div", "ya-card__mesh");
-    const aura = h("div", "ya-card__aura");
     const beam = h("div", "ya-card__beam");
-    const corner = h("div", "ya-card__corner");
+    const aura = h("div", "ya-card__aura");
     const monogram = h("div", "ya-card__monogram", card.monogram);
 
     const header = h("header", "ya-card__header");
     header.append(
       buildImage(config.meta.logo, config.meta.brandLabel, "ya-card__logo"),
-      buildScheduleBadge(card),
+      h("span", "ya-card__badge", card.badge),
     );
 
-    const content = h("div", "ya-card__content");
-    const titleBlock = h("div", "ya-card__title-block");
-    titleBlock.append(h("h2", "ya-card__title", card.title));
+    const titleWrap = h("div", "ya-card__title-wrap");
+    titleWrap.append(h("h2", "ya-card__title", card.title));
 
-    const tariffs = h("div", "ya-card__tariffs");
-    card.tariffs.forEach((tariff) => {
-      const tile = h("div", "ya-card__tariff");
-      tile.dataset.tariff = tariff.key;
-      tile.append(
-        h("span", "ya-card__tariff-label", tariff.label),
-        h("strong", "ya-card__tariff-value", tariff.valueLabel),
-      );
-      tariffs.append(tile);
-    });
+    const tableShell = h("div", "ya-card__table-shell");
+    tableShell.append(buildTariffTable(card));
 
-    content.append(titleBlock, tariffs);
-    article.append(stage, mesh, aura, beam, corner, monogram, header, content);
+    article.append(stage, mesh, beam, aura, monogram, header, titleWrap, tableShell);
     return article;
   }
 
-  function buildScheduleBadge(card) {
-    const badge = h("div", "ya-card__schedule");
-    badge.append(
-      h("span", "ya-card__schedule-secondary", card.badgeSecondary),
-      h("span", "ya-card__schedule-primary", card.badgePrimary),
-    );
-    return badge;
+  function buildTariffTable(card) {
+    const table = h("div", "ya-card__table");
+    table.append(h("div", "ya-card__table-corner"));
+
+    card.columns.forEach((column) => {
+      table.append(h("div", "ya-card__table-head", column.label));
+    });
+
+    card.rows.forEach((row) => {
+      table.append(h("div", "ya-card__row-label", row.label));
+      row.values.forEach((value) => {
+        table.append(h("div", "ya-card__value-cell", value.valueLabel));
+      });
+    });
+
+    table.append(h("div", "ya-card__row-label ya-card__row-label--night", card.night.label));
+    const nightCell = h("div", "ya-card__value-cell ya-card__value-cell--night", card.night.valueLabel);
+    nightCell.style.gridColumn = "2 / 4";
+    table.append(nightCell);
+
+    return table;
   }
 
   function resolveCard(cardId) {
@@ -429,18 +424,18 @@
 
   function estimateTitleSize(title) {
     if (title.length >= 8) {
-      return 124;
+      return 92;
     }
 
     if (title.length >= 6) {
-      return 142;
+      return 116;
     }
 
-    if (title.length >= 5) {
-      return 152;
+    if (title.length >= 4) {
+      return 140;
     }
 
-    return 172;
+    return 168;
   }
 
   function fallbackAccent(index) {

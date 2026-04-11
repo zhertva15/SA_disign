@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Strike Arena Lockscreen v2</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main id="app" class="lockscreen" aria-label="Strike Arena lockscreen">
+      <canvas
+        id="lockscreen-canvas"
+        class="lockscreen__canvas"
+        width="1920"
+        height="1080"
+        aria-hidden="true"
+      ></canvas>
+      <div class="lockscreen__overlay" aria-hidden="true">
+        <p id="lockscreen-prompt" class="lockscreen__prompt">Нажмите любую клавишу</p>
+      </div>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>

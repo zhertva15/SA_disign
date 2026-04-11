@@ -1,7 +1,7 @@
 {
   "defaultUrl": "",
-  "galleryTitle": "Yandex Cards • Точные тарифы",
-  "galleryNote": "24 карточки для Яндекс Карт: 6 комнат × 4 группы расписания.",
+  "galleryTitle": "Yandex Cards • v2",
+  "galleryNote": "12 карточек для Яндекс Карт: 6 комнат × 2 группы, внутри каждой — дневные, вечерние и ночные тарифы.",
   "rooms": [
     {
       "roomId": "bootcamp",

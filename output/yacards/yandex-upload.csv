@@ -1,25 +1,13 @@
 card_id,name,category,price,description,url,image_path
-weekday-day-bootcamp,Bootcamp,Будни / День,200,Bootcamp • Будни / День • 1/3/5 часов и ночь,,output/yacards/weekday-day-bootcamp.png
-weekday-day-squad,Squad,Будни / День,250,Squad • Будни / День • 1/3/5 часов и ночь,,output/yacards/weekday-day-squad.png
-weekday-day-trio,Trio,Будни / День,250,Trio • Будни / День • 1/3/5 часов и ночь,,output/yacards/weekday-day-trio.png
-weekday-day-duo,Duo,Будни / День,350,Duo • Будни / День • 1/3/5 часов и ночь,,output/yacards/weekday-day-duo.png
-weekday-day-solo,Solo,Будни / День,450,Solo • Будни / День • 1/3/5 часов и ночь,,output/yacards/weekday-day-solo.png
-weekday-day-ps5,PS5,Будни / День,500,PS5 • Будни / День • 1/3/5 часов и ночь,,output/yacards/weekday-day-ps5.png
-weekday-evening-bootcamp,Bootcamp,Будни / Вечер,240,Bootcamp • Будни / Вечер • 1/3/5 часов и ночь,,output/yacards/weekday-evening-bootcamp.png
-weekday-evening-squad,Squad,Будни / Вечер,280,Squad • Будни / Вечер • 1/3/5 часов и ночь,,output/yacards/weekday-evening-squad.png
-weekday-evening-trio,Trio,Будни / Вечер,280,Trio • Будни / Вечер • 1/3/5 часов и ночь,,output/yacards/weekday-evening-trio.png
-weekday-evening-duo,Duo,Будни / Вечер,400,Duo • Будни / Вечер • 1/3/5 часов и ночь,,output/yacards/weekday-evening-duo.png
-weekday-evening-solo,Solo,Будни / Вечер,500,Solo • Будни / Вечер • 1/3/5 часов и ночь,,output/yacards/weekday-evening-solo.png
-weekday-evening-ps5,PS5,Будни / Вечер,550,PS5 • Будни / Вечер • 1/3/5 часов и ночь,,output/yacards/weekday-evening-ps5.png
-weekend-day-bootcamp,Bootcamp,Выходные / День,250,Bootcamp • Выходные / День • 1/3/5 часов и ночь,,output/yacards/weekend-day-bootcamp.png
-weekend-day-squad,Squad,Выходные / День,280,Squad • Выходные / День • 1/3/5 часов и ночь,,output/yacards/weekend-day-squad.png
-weekend-day-trio,Trio,Выходные / День,280,Trio • Выходные / День • 1/3/5 часов и ночь,,output/yacards/weekend-day-trio.png
-weekend-day-duo,Duo,Выходные / День,400,Duo • Выходные / День • 1/3/5 часов и ночь,,output/yacards/weekend-day-duo.png
-weekend-day-solo,Solo,Выходные / День,550,Solo • Выходные / День • 1/3/5 часов и ночь,,output/yacards/weekend-day-solo.png
-weekend-day-ps5,PS5,Выходные / День,550,PS5 • Выходные / День • 1/3/5 часов и ночь,,output/yacards/weekend-day-ps5.png
-weekend-evening-bootcamp,Bootcamp,Выходные / Вечер,280,Bootcamp • Выходные / Вечер • 1/3/5 часов и ночь,,output/yacards/weekend-evening-bootcamp.png
-weekend-evening-squad,Squad,Выходные / Вечер,300,Squad • Выходные / Вечер • 1/3/5 часов и ночь,,output/yacards/weekend-evening-squad.png
-weekend-evening-trio,Trio,Выходные / Вечер,300,Trio • Выходные / Вечер • 1/3/5 часов и ночь,,output/yacards/weekend-evening-trio.png
-weekend-evening-duo,Duo,Выходные / Вечер,450,Duo • Выходные / Вечер • 1/3/5 часов и ночь,,output/yacards/weekend-evening-duo.png
-weekend-evening-solo,Solo,Выходные / Вечер,600,Solo • Выходные / Вечер • 1/3/5 часов и ночь,,output/yacards/weekend-evening-solo.png
-weekend-evening-ps5,PS5,Выходные / Вечер,600,PS5 • Выходные / Вечер • 1/3/5 часов и ночь,,output/yacards/weekend-evening-ps5.png
+weekday-bootcamp,Bootcamp,Будни,200,Bootcamp • Будни • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekday-bootcamp.png
+weekday-squad,Squad,Будни,250,Squad • Будни • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekday-squad.png
+weekday-trio,Trio,Будни,250,Trio • Будни • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekday-trio.png
+weekday-duo,Duo,Будни,350,Duo • Будни • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekday-duo.png
+weekday-solo,Solo,Будни,450,Solo • Будни • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekday-solo.png
+weekday-ps5,PS5,Будни,500,PS5 • Будни • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekday-ps5.png
+weekend-bootcamp,Bootcamp,Выходные,250,Bootcamp • Выходные • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekend-bootcamp.png
+weekend-squad,Squad,Выходные,280,Squad • Выходные • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekend-squad.png
+weekend-trio,Trio,Выходные,280,Trio • Выходные • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekend-trio.png
+weekend-duo,Duo,Выходные,400,Duo • Выходные • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekend-duo.png
+weekend-solo,Solo,Выходные,550,Solo • Выходные • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekend-solo.png
+weekend-ps5,PS5,Выходные,550,PS5 • Выходные • 08:00–17:00 / 17:00–08:00 / ночь,,output/yacards/weekend-ps5.png

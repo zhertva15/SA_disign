@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "export": "npm run export:slides",
+    "export:lockscreen": "node scripts/export-lockscreen.mjs",
     "export:slides": "node scripts/export-slides.mjs",
     "export:yacards": "node scripts/export-yacards.mjs",
+    "export:yacards:v1": "node scripts/export-yacards-v1.mjs",
     "export:videos": "node scripts/export-videos.mjs",
     "export:all": "npm run export:slides && npm run export:videos"
   },

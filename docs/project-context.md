@@ -38,7 +38,8 @@
 - Актуальные тарифные данные вынесены в `data/tariffs.csv`.
 - Локальные исходники макета лежат в `src/`.
 - Экспортированные ТВ-экраны лежат в `output/slides/`.
-- Экспортированные карточки Яндекс Карт лежат в `output/yacards/`.
+- Экспортированные карточки Яндекс Карт актуальной версии лежат в `output/yacards/`.
+- Архивная `v1` версия карточек Яндекс Карт лежит в `output/yacards-v1/`.
 - Финальные loop-видео лежат в `output/videos/`.
 
 ## Актуальный статус
@@ -46,7 +47,8 @@
 - В проекте есть 4 статичных тарифа: `weekday-day`, `weekday-evening`, `weekend-day`, `weekend-evening`.
 - Source of truth по ценам теперь не `src/tariffs.js`, а `data/tariffs.csv`.
 - Поверх TV-потока добавлен отдельный формат `Yandex Cards` для ручной загрузки товаров в Яндекс Карты.
-- Для `Yandex Cards` room-level metadata лежат в `data/yacards.json`, а финальные карточки собираются как `6 комнат × 4 группы` и по-прежнему вычисляют цены из `data/tariffs.csv`.
+- Для `Yandex Cards` актуальная `v2` использует room-level metadata из `data/yacards.json`, собирается как `6 комнат × 2 группы` и внутри каждой карточки показывает колонками `day/evening`, плюс строку `night`.
+- Первая принятая версия сохранена отдельно как `v1` c собственными source-файлами и export-output.
 - Поверх статичных тарифов реализован фирменный transition `Ion Strike v2`.
 - Текущая видеосхема: `6s slide -> 5s transition -> 6s slide -> 5s transition -> 6s slide`.
 - Для перехода используется browser-render pipeline через `Playwright`, а итоговые ролики кодируются через `ffmpeg`.
@@ -54,24 +56,30 @@
 - В хвосте transition следующий прайс раскрывается с мягким `glass sweep` по белой типографике.
 - Финальные ролики: `weekday-loop.mp4` и `weekend-loop.mp4`.
 - Технический формат роликов: `1920x1080`, `H.264`, `yuv420p`, `25 fps`, без аудио, около `28s`.
-- По итогам текущей итерации результат принят: пользователь доволен текущей версией.
+- `v1` карточек Яндекс Карт сохранена как архивная ветка визуала, а текущая рабочая версия — `v2`.
 
 ## Где что менять в проекте
 
 - Цены: `data/tariffs.csv`
-- Room-level metadata карточек Яндекс Карт: `data/yacards.json`
+- Room-level metadata карточек Яндекс Карт `v2`: `data/yacards.json`
+- Snapshot metadata карточек Яндекс Карт `v1`: `data/yacards-v1.json`
 - Маппинг CSV в slide-конфиг: `src/tariffs.js`
 - Композиция и сборка слайда: `src/app.js`
 - Визуальная система и layout: `src/styles.css`
 - Точка входа: `src/index.html`
-- Точка входа карточек Яндекс Карт: `src/yacards.html`
-- Генератор карточек Яндекс Карт по группам `weekday/weekend × day/evening`: `src/yacards.js`
-- Визуальная система `thumbnail-first luxury` карточек Яндекс Карт: `src/yacards.css`
+- Точка входа карточек Яндекс Карт `v2`: `src/yacards.html`
+- Точка входа карточек Яндекс Карт `v1`: `src/yacards-v1.html`
+- Генератор карточек Яндекс Карт `v2` по группам `weekday/weekend` с day/evening columns и `night` row: `src/yacards.js`
+- Архивный генератор карточек Яндекс Карт `v1`: `src/yacards-v1.js`
+- Визуальная система актуальной `v2` карточки Яндекс Карт: `src/yacards.css`
+- Архивная визуальная система `v1`: `src/yacards-v1.css`
 - Экспорт PNG: `scripts/export-slides.mjs`
-- Экспорт карточек Яндекс Карт: `scripts/export-yacards.mjs`
+- Экспорт карточек Яндекс Карт `v2`: `scripts/export-yacards.mjs`
+- Экспорт карточек Яндекс Карт `v1`: `scripts/export-yacards-v1.mjs`
 - Экспорт видео: `scripts/export-videos.mjs`
 - Готовые PNG: `output/slides/`
-- Готовые карточки Яндекс Карт (`24 PNG`) и manifest: `output/yacards/`
+- Готовые карточки Яндекс Карт `v2` и manifest: `output/yacards/`
+- Готовые карточки Яндекс Карт `v1` и manifest: `output/yacards-v1/`
 - Готовые MP4: `output/videos/`
 
 ## Базовые команды
@@ -91,6 +99,12 @@ npm run export:slides
 
 ```bash
 npm run export:yacards
+```
+
+Если нужна архивная `v1` версия карточек Яндекс Карт:
+
+```bash
+npm run export:yacards:v1
 ```
 
 Если PNG уже готовы и нужно только видео:
