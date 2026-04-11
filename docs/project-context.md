@@ -38,6 +38,7 @@
 - Актуальные тарифные данные вынесены в `data/tariffs.csv`.
 - Локальные исходники макета лежат в `src/`.
 - Экспортированные ТВ-экраны лежат в `output/slides/`.
+- Печатный `A6` QR-макет отзывов лежит в `output/review-print/`.
 - Экспортированные карточки Яндекс Карт актуальной версии лежат в `output/yacards/`.
 - Архивная `v1` версия карточек Яндекс Карт лежит в `output/yacards-v1/`.
 - Финальные loop-видео лежат в `output/videos/`.
@@ -46,6 +47,7 @@
 
 - В проекте есть 4 статичных тарифа: `weekday-day`, `weekday-evening`, `weekend-day`, `weekend-evening`.
 - Source of truth по ценам теперь не `src/tariffs.js`, а `data/tariffs.csv`.
+- Поверх TV и Yandex Cards добавлен отдельный печатный `A6` формат с QR-кодом на страницу отзывов.
 - Поверх TV-потока добавлен отдельный формат `Yandex Cards` для ручной загрузки товаров в Яндекс Карты.
 - Для `Yandex Cards` актуальная `v2` использует room-level metadata из `data/yacards.json`, собирается как `6 комнат × 2 группы` и внутри каждой карточки показывает колонками `day/evening`, плюс строку `night`.
 - Первая принятая версия сохранена отдельно как `v1` c собственными source-файлами и export-output.
@@ -67,6 +69,7 @@
 - Композиция и сборка слайда: `src/app.js`
 - Визуальная система и layout: `src/styles.css`
 - Точка входа: `src/index.html`
+- Точка входа печатного QR-макета: `src/review-print.html`
 - Точка входа карточек Яндекс Карт `v2`: `src/yacards.html`
 - Точка входа карточек Яндекс Карт `v1`: `src/yacards-v1.html`
 - Генератор карточек Яндекс Карт `v2` по группам `weekday/weekend` с day/evening columns и `night` row: `src/yacards.js`
@@ -74,10 +77,12 @@
 - Визуальная система актуальной `v2` карточки Яндекс Карт: `src/yacards.css`
 - Архивная визуальная система `v1`: `src/yacards-v1.css`
 - Экспорт PNG: `scripts/export-slides.mjs`
+- Экспорт печатного QR-макета `A6`: `scripts/export-review-print.mjs`
 - Экспорт карточек Яндекс Карт `v2`: `scripts/export-yacards.mjs`
 - Экспорт карточек Яндекс Карт `v1`: `scripts/export-yacards-v1.mjs`
 - Экспорт видео: `scripts/export-videos.mjs`
 - Готовые PNG: `output/slides/`
+- Готовый печатный QR-макет: `output/review-print/`
 - Готовые карточки Яндекс Карт `v2` и manifest: `output/yacards/`
 - Готовые карточки Яндекс Карт `v1` и manifest: `output/yacards-v1/`
 - Готовые MP4: `output/videos/`
@@ -93,6 +98,12 @@ npm run export:all
 
 ```bash
 npm run export:slides
+```
+
+Если нужен печатный QR-макет:
+
+```bash
+npm run export:review-print
 ```
 
 Если нужны карточки Яндекс Карт:

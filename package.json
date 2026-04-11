@@ -5,6 +5,7 @@
   "scripts": {
     "export": "npm run export:slides",
     "export:lockscreen": "node scripts/export-lockscreen.mjs",
+    "export:review-print": "node scripts/export-review-print.mjs",
     "export:slides": "node scripts/export-slides.mjs",
     "export:yacards": "node scripts/export-yacards.mjs",
     "export:yacards:v1": "node scripts/export-yacards-v1.mjs",
