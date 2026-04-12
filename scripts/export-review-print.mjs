@@ -12,12 +12,22 @@ const chromeExecutable =
   process.env.CHROME_BIN ||
   "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 
-const renderConfig = {
-  width: 1240,
-  height: 1748,
-  pngName: "review-qr-card.png",
-  pdfName: "review-qr-card.pdf",
-};
+const renderConfigs = [
+  {
+    pagePath: "/src/review-print.html",
+    width: 1240,
+    height: 1748,
+    pngName: "review-qr-card.png",
+    pdfName: "review-qr-card.pdf",
+  },
+  {
+    pagePath: "/src/review-print-landscape.html",
+    width: 1748,
+    height: 1240,
+    pngName: "review-qr-card-horizontal.png",
+    pdfName: "review-qr-card-horizontal.pdf",
+  },
+];
 
 await rm(outputDir, { recursive: true, force: true });
 await mkdir(outputDir, { recursive: true });
@@ -78,56 +88,42 @@ const browser = await chromium.launch({
 let exitCode = 0;
 
 try {
-  const page = await browser.newPage({
-    viewport: { width: renderConfig.width, height: renderConfig.height },
-    deviceScaleFactor: 1,
-  });
+  for (const renderConfig of renderConfigs) {
+    const page = await browser.newPage({
+      viewport: { width: renderConfig.width, height: renderConfig.height },
+      deviceScaleFactor: 1,
+    });
 
-  const baseUrl = `http://127.0.0.1:${port}/src/review-print.html`;
-  await page.goto(baseUrl, { waitUntil: "load" });
-  await page.emulateMedia({ media: "screen" });
-  await page.evaluate(async () => {
-    await document.fonts.ready;
+    const pageUrl = `http://127.0.0.1:${port}${renderConfig.pagePath}`;
+    await page.goto(pageUrl, { waitUntil: "load" });
+    await page.emulateMedia({ media: "screen" });
+    await waitForPageAssets(page);
 
-    const images = Array.from(document.images);
-    await Promise.all(
-      images.map((image) => {
-        if (image.complete) {
-          return Promise.resolve();
-        }
+    const pngPath = path.join(outputDir, renderConfig.pngName);
+    const pdfPath = path.join(outputDir, renderConfig.pdfName);
 
-        return new Promise((resolve) => {
-          image.addEventListener("load", resolve, { once: true });
-          image.addEventListener("error", resolve, { once: true });
-        });
-      }),
-    );
-  });
+    await page.screenshot({
+      path: pngPath,
+      omitBackground: false,
+      timeout: 0,
+    });
 
-  const pngPath = path.join(outputDir, renderConfig.pngName);
-  const pdfPath = path.join(outputDir, renderConfig.pdfName);
+    await page.pdf({
+      path: pdfPath,
+      printBackground: true,
+      preferCSSPageSize: true,
+      margin: {
+        top: "0",
+        right: "0",
+        bottom: "0",
+        left: "0",
+      },
+    });
 
-  await page.screenshot({
-    path: pngPath,
-    omitBackground: false,
-    timeout: 0,
-  });
-
-  await page.pdf({
-    path: pdfPath,
-    printBackground: true,
-    preferCSSPageSize: true,
-    margin: {
-      top: "0",
-      right: "0",
-      bottom: "0",
-      left: "0",
-    },
-  });
-
-  await page.close();
-  console.log(`Exported review print to ${pngPath}`);
-  console.log(`Exported review print PDF to ${pdfPath}`);
+    await page.close();
+    console.log(`Exported review print to ${pngPath}`);
+    console.log(`Exported review print PDF to ${pdfPath}`);
+  }
 } catch (error) {
   exitCode = 1;
   console.error(error);
@@ -164,6 +160,26 @@ function contentType(filePath) {
     default:
       return "application/octet-stream";
   }
+}
+
+function waitForPageAssets(page) {
+  return page.evaluate(async () => {
+    await document.fonts.ready;
+
+    const images = Array.from(document.images);
+    await Promise.all(
+      images.map((image) => {
+        if (image.complete) {
+          return Promise.resolve();
+        }
+
+        return new Promise((resolve) => {
+          image.addEventListener("load", resolve, { once: true });
+          image.addEventListener("error", resolve, { once: true });
+        });
+      }),
+    );
+  });
 }
 
 function withTimeout(promise, timeoutMs) {
