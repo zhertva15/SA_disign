@@ -38,6 +38,7 @@
 - Актуальные тарифные данные вынесены в `data/tariffs.csv`.
 - Локальные исходники макета лежат в `src/`.
 - Экспортированные ТВ-экраны лежат в `output/slides/`.
+- Экспортированные промо-баннеры лежат в `output/promos/`.
 - Печатные QR-макеты отзывов лежат в `output/review-print/`: вертикальный `A6` и горизонтальная карточка.
 - Экспортированные карточки Яндекс Карт актуальной версии лежат в `output/yacards/`.
 - Архивная `v1` версия карточек Яндекс Карт лежит в `output/yacards-v1/`.
@@ -48,6 +49,7 @@
 - В проекте есть 4 статичных тарифа: `weekday-day`, `weekday-evening`, `weekend-day`, `weekend-evening`.
 - Source of truth по ценам теперь не `src/tariffs.js`, а `data/tariffs.csv`.
 - Поверх TV и Yandex Cards добавлен отдельный печатный формат с QR-кодом на страницу отзывов: вертикальный `A6` и горизонтальная карточка.
+- Поверх TV и Yandex Cards добавлен отдельный контур для промо-баннеров и постовых картинок.
 - Поверх TV-потока добавлен отдельный формат `Yandex Cards` для ручной загрузки товаров в Яндекс Карты.
 - Для `Yandex Cards` актуальная `v2` использует room-level metadata из `data/yacards.json`, собирается как `6 комнат × 2 группы` и внутри каждой карточки показывает колонками `day/evening`, плюс строку `night`.
 - Первая принятая версия сохранена отдельно как `v1` c собственными source-файлами и export-output.
@@ -71,6 +73,7 @@
 - Точка входа: `src/index.html`
 - Точка входа вертикального печатного QR-макета: `src/review-print.html`
 - Точка входа горизонтального печатного QR-макета: `src/review-print-landscape.html`
+- Точка входа промо-баннера `1000 бонусов`: `src/promos/bonus-loot.html`
 - Точка входа карточек Яндекс Карт `v2`: `src/yacards.html`
 - Точка входа карточек Яндекс Карт `v1`: `src/yacards-v1.html`
 - Генератор карточек Яндекс Карт `v2` по группам `weekday/weekend` с day/evening columns и `night` row: `src/yacards.js`
@@ -79,6 +82,7 @@
 - Архивная визуальная система `v1`: `src/yacards-v1.css`
 - Экспорт PNG: `scripts/export-slides.mjs`
 - Экспорт печатных QR-макетов: `scripts/export-review-print.mjs`
+- Экспорт промо-баннеров: `scripts/export-promos.mjs`
 - Экспорт карточек Яндекс Карт `v2`: `scripts/export-yacards.mjs`
 - Экспорт карточек Яндекс Карт `v1`: `scripts/export-yacards-v1.mjs`
 - Экспорт видео: `scripts/export-videos.mjs`
@@ -105,6 +109,12 @@ npm run export:slides
 
 ```bash
 npm run export:review-print
+```
+
+Если нужны промо-баннеры:
+
+```bash
+npm run export:promos
 ```
 
 Если нужны карточки Яндекс Карт:
