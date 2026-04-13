@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import math
 from pathlib import Path
 
@@ -13,8 +14,13 @@ FRAMES = 36
 DURATION_MS = 90
 
 ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = ROOT.parent.parent
 GIF_PATH = ROOT / "gif-market-base-400.gif"
 PNG_PATH = ROOT / "gif-market-base-400.png"
+LOGO_PATH = PROJECT_ROOT / "assets" / "brand" / "images" / "strike-arena-logo-horizontal.png"
+PRODUCT_CAN_PATH = Path(
+    r"C:/Users/ALWAEZ/Documents/projects/dmitry_k/lg_market_cards/preview/Vending/processed/item-008.png"
+)
 
 
 def lerp(a: float, b: float, t: float) -> float:
@@ -255,9 +261,156 @@ def draw_corner_fan(
         draw.polygon(polygon, fill=color)
 
 
+@functools.lru_cache(maxsize=1)
+def load_back_logo() -> Image.Image:
+    return Image.open(LOGO_PATH).convert("RGBA")
+
+
+def tint_alpha(mask: Image.Image, color: tuple[int, int, int], alpha_scale: float) -> Image.Image:
+    layer = Image.new("RGBA", mask.size, color + (0,))
+    layer.putalpha(mask.point(lambda value: min(255, int(value * alpha_scale))))
+    return layer
+
+
+def split_logo_masks(logo: Image.Image) -> tuple[Image.Image, Image.Image, Image.Image]:
+    white_mask = Image.new("L", logo.size, 0)
+    green_mask = Image.new("L", logo.size, 0)
+
+    logo_pixels = logo.load()
+    white_pixels = white_mask.load()
+    green_pixels = green_mask.load()
+
+    for y in range(logo.height):
+        for x in range(logo.width):
+            r, g, b, a = logo_pixels[x, y]
+            if a == 0:
+                continue
+            if g > 150 and g > r + 18 and g > b + 18:
+                green_pixels[x, y] = a
+            else:
+                white_pixels[x, y] = a
+
+    return white_mask, green_mask, ImageChops.lighter(white_mask, green_mask)
+
+
+def draw_back_wall_logo() -> Image.Image:
+    logo_layer = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    logo = load_back_logo()
+
+    target_width = sp(224)
+    target_height = max(1, int(round(target_width * logo.height / logo.width)))
+    resized_logo = logo.resize((target_width, target_height), Image.Resampling.LANCZOS)
+    white_mask, green_mask, all_mask = split_logo_masks(resized_logo)
+
+    x = (SIZE - target_width) // 2
+    y = sp(148)
+
+    spill = tint_alpha(all_mask.filter(ImageFilter.GaussianBlur(sp(8))), (210, 228, 255), 0.14)
+    white_glow_far = tint_alpha(white_mask.filter(ImageFilter.GaussianBlur(sp(4.2))), (222, 214, 255), 0.20)
+    green_glow_far = tint_alpha(green_mask.filter(ImageFilter.GaussianBlur(sp(4.0))), (72, 255, 118), 0.18)
+    white_glow_near = tint_alpha(white_mask.filter(ImageFilter.GaussianBlur(sp(2.0))), (255, 255, 255), 0.36)
+    green_glow_near = tint_alpha(green_mask.filter(ImageFilter.GaussianBlur(sp(2.0))), (64, 255, 120), 0.34)
+
+    logo_layer.alpha_composite(spill, (x, y))
+    logo_layer.alpha_composite(white_glow_far, (x, y))
+    logo_layer.alpha_composite(green_glow_far, (x, y))
+    logo_layer.alpha_composite(white_glow_near, (x, y))
+    logo_layer.alpha_composite(green_glow_near, (x, y))
+
+    white_base = tint_alpha(white_mask, (250, 252, 255), 1.0)
+    green_base = tint_alpha(green_mask, (0, 255, 92), 1.0)
+    white_core = tint_alpha(white_mask.filter(ImageFilter.GaussianBlur(1)), (255, 255, 255), 0.22)
+    green_core = tint_alpha(green_mask.filter(ImageFilter.GaussianBlur(1)), (170, 255, 195), 0.18)
+
+    logo_layer.alpha_composite(white_base, (x, y))
+    logo_layer.alpha_composite(green_base, (x, y))
+    logo_layer.alpha_composite(white_core, (x, y))
+    logo_layer.alpha_composite(green_core, (x, y))
+    return logo_layer
+
+
+def draw_wall_light_strips() -> Image.Image:
+    strips_layer = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    glow_far = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    glow_near = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    core_layer = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+
+    outer_tl = (sp(10), sp(28))
+    outer_tr = (sp(390), sp(28))
+    outer_br = (sp(390), sp(378))
+    outer_bl = (sp(10), sp(378))
+
+    inner_tl = (sp(72), sp(108))
+    inner_tr = (sp(328), sp(108))
+    inner_br = (sp(328), sp(312))
+    inner_bl = (sp(72), sp(312))
+
+    def wall_strip(
+        top_outer: tuple[int, int],
+        top_inner: tuple[int, int],
+        bottom_outer: tuple[int, int],
+        bottom_inner: tuple[int, int],
+        inset: float,
+    ) -> tuple[tuple[float, float], tuple[float, float]]:
+        top = (
+            lerp(top_outer[0], top_inner[0], inset),
+            lerp(top_outer[1], top_inner[1], inset) + sp(10),
+        )
+        bottom = (
+            lerp(bottom_outer[0], bottom_inner[0], inset),
+            lerp(bottom_outer[1], bottom_inner[1], inset) - sp(10),
+        )
+        return top, bottom
+
+    def ceiling_strip(
+        left_outer: tuple[int, int],
+        right_outer: tuple[int, int],
+        left_inner: tuple[int, int],
+        right_inner: tuple[int, int],
+        inset: float,
+        depth: float,
+    ) -> tuple[tuple[float, float], tuple[float, float]]:
+        start = (
+            lerp(left_outer[0], left_inner[0], depth) + sp(8),
+            lerp(left_outer[1], left_inner[1], depth) + sp(inset),
+        )
+        end = (
+            lerp(right_outer[0], right_inner[0], depth) - sp(8),
+            lerp(right_outer[1], right_inner[1], depth) + sp(inset),
+        )
+        return start, end
+
+    strips = (
+        wall_strip(outer_tl, inner_tl, outer_bl, inner_bl, 0.58),
+        wall_strip(outer_tr, inner_tr, outer_br, inner_br, 0.58),
+        ceiling_strip(outer_tl, outer_tr, inner_tl, inner_tr, 18, 0.78),
+    )
+
+    glow_far_draw = ImageDraw.Draw(glow_far)
+    glow_near_draw = ImageDraw.Draw(glow_near)
+    core_draw = ImageDraw.Draw(core_layer)
+
+    for start, end in strips:
+        draw_round_segment(glow_far_draw, start, end, (188, 226, 255, 76), sp(20))
+        draw_round_segment(glow_far_draw, start, end, (176, 220, 255, 112), sp(14))
+        draw_round_segment(glow_near_draw, start, end, (228, 242, 255, 182), sp(9))
+        draw_round_segment(glow_near_draw, start, end, (245, 249, 255, 228), sp(5))
+        draw_round_segment(core_draw, start, end, (255, 255, 255, 255), sp(2.8))
+
+    glow_far = glow_far.filter(ImageFilter.GaussianBlur(sp(9)))
+    glow_near = glow_near.filter(ImageFilter.GaussianBlur(sp(3.2)))
+    strips_layer = Image.alpha_composite(glow_far, glow_near)
+    strips_layer = Image.alpha_composite(strips_layer, core_layer)
+    return strips_layer
+
+
 def draw_box_surfaces(phase: float) -> Image.Image:
     box = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     draw = ImageDraw.Draw(box)
+    floor_bounce_far = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    floor_bounce_near = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    bounce_far_draw = ImageDraw.Draw(floor_bounce_far)
+    bounce_near_draw = ImageDraw.Draw(floor_bounce_near)
 
     outer_tl = (sp(10), sp(28))
     outer_tr = (sp(390), sp(28))
@@ -281,12 +434,102 @@ def draw_box_surfaces(phase: float) -> Image.Image:
     draw.polygon(floor, fill=(14, 34, 52, 112))
     draw.polygon(back_wall, fill=(30, 82, 102, 98))
 
+    # Soft cold light bounce from the white strips onto the floor plane.
+    bounce_far_draw.ellipse((sp(72), sp(314), sp(328), sp(388)), fill=(176, 214, 255, 24))
+    bounce_far_draw.ellipse((sp(116), sp(320), sp(284), sp(372)), fill=(198, 226, 255, 18))
+    bounce_near_draw.ellipse((sp(92), sp(320), sp(308), sp(376)), fill=(214, 236, 255, 30))
+    bounce_near_draw.ellipse((sp(136), sp(326), sp(264), sp(364)), fill=(238, 246, 255, 18))
+
+    floor_bounce_far = floor_bounce_far.filter(ImageFilter.GaussianBlur(sp(10)))
+    floor_bounce_near = floor_bounce_near.filter(ImageFilter.GaussianBlur(sp(4)))
+    box = Image.alpha_composite(box, floor_bounce_far)
+    box = Image.alpha_composite(box, floor_bounce_near)
+
     return box
+
+
+@functools.lru_cache(maxsize=1)
+def build_can_sprite() -> Image.Image:
+    sprite = Image.open(PRODUCT_CAN_PATH).convert("RGBA")
+    alpha_bbox = sprite.getchannel("A").getbbox()
+    if alpha_bbox:
+        sprite = sprite.crop(alpha_bbox)
+
+    target_height = sp(176)
+    target_width = max(1, int(round(target_height * sprite.width / sprite.height)))
+    sprite = sprite.resize((target_width, target_height), Image.Resampling.LANCZOS)
+
+    glow = Image.new("RGBA", sprite.size, (0, 0, 0, 0))
+    glow_draw = ImageDraw.Draw(glow)
+    glow_draw.rounded_rectangle(
+        (sp(8), sp(18), sprite.width - sp(8), sprite.height - sp(14)),
+        radius=sp(16),
+        fill=(255, 78, 36, 26),
+    )
+    glow = glow.filter(ImageFilter.GaussianBlur(sp(5)))
+    sprite = Image.alpha_composite(glow, sprite)
+
+    rotated = sprite.rotate(-28, resample=Image.Resampling.BICUBIC, expand=True)
+    return rotated.resize(
+        (int(rotated.width * 1.28), int(rotated.height * 1.28)),
+        Image.Resampling.LANCZOS,
+    )
+
+
+def draw_product_can(phase: float) -> Image.Image:
+    product = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    shadow_far = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    shadow_near = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    far_draw = ImageDraw.Draw(shadow_far)
+    near_draw = ImageDraw.Draw(shadow_near)
+
+    hover = math.sin(phase)
+    lift = int(round(sp(7.2) * hover))
+    hover_factor = (hover + 1) * 0.5
+
+    shadow_width = sp(56) - int(round(sp(7) * hover_factor))
+    shadow_height = sp(13) - int(round(sp(2.5) * hover_factor))
+    shadow_center_x = SIZE // 2
+    shadow_center_y = sp(304)
+
+    far_draw.ellipse(
+        (
+            shadow_center_x - shadow_width,
+            shadow_center_y - shadow_height,
+            shadow_center_x + shadow_width,
+            shadow_center_y + shadow_height,
+        ),
+        fill=(0, 0, 0, 88 - int(hover_factor * 22)),
+    )
+    near_draw.ellipse(
+        (
+            shadow_center_x - int(shadow_width * 0.72),
+            shadow_center_y - int(shadow_height * 0.62),
+            shadow_center_x + int(shadow_width * 0.72),
+            shadow_center_y + int(shadow_height * 0.62),
+        ),
+        fill=(10, 12, 16, 72 - int(hover_factor * 18)),
+    )
+
+    shadow_far = shadow_far.filter(ImageFilter.GaussianBlur(sp(6)))
+    shadow_near = shadow_near.filter(ImageFilter.GaussianBlur(sp(2)))
+    product = Image.alpha_composite(product, shadow_far)
+    product = Image.alpha_composite(product, shadow_near)
+
+    can = build_can_sprite()
+    can_x = (SIZE - can.width) // 2
+    can_y = sp(61) - lift
+    product.alpha_composite(can, (can_x, can_y))
+    return product
 
 
 def draw_podium() -> Image.Image:
     podium = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     draw = ImageDraw.Draw(podium)
+    reflections_far = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    reflections_near = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    far_draw = ImageDraw.Draw(reflections_far)
+    near_draw = ImageDraw.Draw(reflections_near)
 
     # Chrome cylinder in the foreground.
     base_shadow = (sp(126), sp(330), sp(274), sp(372))
@@ -311,6 +554,27 @@ def draw_podium() -> Image.Image:
     draw.ellipse((sp(154), sp(298), sp(246), sp(312)), fill=(252, 252, 255, 210))
     draw.ellipse((sp(166), sp(300), sp(234), sp(308)), fill=(255, 255, 255, 225))
     draw.arc((sp(140), sp(294), sp(260), sp(324)), start=188, end=352, fill=(255, 255, 255, 230), width=sp(3))
+
+    # Cool white reflections from the built-in wall and ceiling lights.
+    far_draw.ellipse((sp(144), sp(289), sp(256), sp(316)), fill=(196, 226, 255, 42))
+    far_draw.ellipse((sp(160), sp(294), sp(240), sp(307)), fill=(226, 240, 255, 56))
+    near_draw.arc((sp(146), sp(294), sp(254), sp(320)), start=194, end=346, fill=(248, 252, 255, 132), width=sp(4))
+    near_draw.arc((sp(158), sp(297), sp(242), sp(312)), start=196, end=342, fill=(255, 255, 255, 164), width=sp(3))
+
+    left_reflection = (sp(150), sp(309), sp(165), sp(343))
+    right_reflection = (sp(235), sp(309), sp(250), sp(343))
+    center_reflection = (sp(190), sp(311), sp(210), sp(340))
+
+    far_draw.rounded_rectangle(left_reflection, radius=sp(3), fill=(182, 220, 255, 42))
+    far_draw.rounded_rectangle(right_reflection, radius=sp(3), fill=(182, 220, 255, 42))
+    near_draw.rounded_rectangle((sp(153), sp(310), sp(161), sp(341)), radius=sp(2), fill=(245, 249, 255, 108))
+    near_draw.rounded_rectangle((sp(239), sp(310), sp(247), sp(341)), radius=sp(2), fill=(245, 249, 255, 108))
+    near_draw.rounded_rectangle(center_reflection, radius=sp(3), fill=(220, 236, 255, 58))
+
+    reflections_far = reflections_far.filter(ImageFilter.GaussianBlur(sp(5)))
+    reflections_near = reflections_near.filter(ImageFilter.GaussianBlur(sp(1.4)))
+    podium = Image.alpha_composite(podium, reflections_far)
+    podium = Image.alpha_composite(podium, reflections_near)
 
     return podium
 
@@ -408,22 +672,22 @@ def build_frame(index: int, vignette: Image.Image) -> Image.Image:
     phase = (index / FRAMES) * math.tau
     base = draw_vertical_gradient().convert("RGBA")
     box_surfaces = draw_box_surfaces(0.0)
+    back_logo = draw_back_wall_logo()
+    wall_light_strips = draw_wall_light_strips()
     box_glow = draw_box_glow(0.0)
     box_edges = draw_box_edges(phase)
     podium = draw_podium()
+    product = draw_product_can(phase)
 
     frame = base
     frame = Image.alpha_composite(frame, box_surfaces)
+    frame = Image.alpha_composite(frame, back_logo)
+    frame = Image.alpha_composite(frame, wall_light_strips)
     frame = Image.alpha_composite(frame, box_glow)
     frame = Image.alpha_composite(frame, box_edges)
     frame = Image.alpha_composite(frame, podium)
-
-    shadow = ImageChops.invert(vignette)
-    frame.putalpha(ImageChops.lighter(frame.getchannel("A"), shadow))
-
-    darken = Image.new("RGBA", (SIZE, SIZE), (5, 12, 20, 0))
-    darken.putalpha(vignette)
-    return Image.alpha_composite(frame, darken).resize((OUTPUT_SIZE, OUTPUT_SIZE), Image.Resampling.LANCZOS)
+    frame = Image.alpha_composite(frame, product)
+    return frame.resize((OUTPUT_SIZE, OUTPUT_SIZE), Image.Resampling.LANCZOS)
 
 
 def main() -> None:
